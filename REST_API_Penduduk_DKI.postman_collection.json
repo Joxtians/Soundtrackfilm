@@ -1,0 +1,826 @@
+{
+  "info": {
+    "_postman_id": "penduduk-dki-api-collection",
+    "name": "REST API Penduduk DKI - CodeIgniter 4",
+    "description": "Koleksi pengujian REST API untuk database penduduk_dki menggunakan CodeIgniter 4 dan PostgreSQL.\n\nDatabase: penduduk_dki (PostgreSQL)\n\n== 11 Skenario Pengujian ==\n1. GET semua data\n2. GET satu data (berhasil)\n3. GET satu data (404 - tidak ditemukan)\n4. POST tambah data (berhasil)\n5. POST tambah data (400 - body kosong)\n6. POST tambah data (422 - validasi gagal)\n7. PUT update penuh (berhasil)\n8. PUT update penuh (404 - tidak ditemukan)\n9. PATCH update sebagian (berhasil)\n10. DELETE hapus data (berhasil)\n11. DELETE hapus data (404 - tidak ditemukan)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Jenis Kelamin",
+      "item": [
+        {
+          "name": "Skenario 1 - GET Semua Jenis Kelamin",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/jeniskelamin",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jeniskelamin"]
+            },
+            "description": "Mengambil semua data dari tabel dim_jenis_kelamin.\nExpected: HTTP 200, total: 2, data berisi LAKI-LAKI dan PEREMPUAN."
+          }
+        },
+        {
+          "name": "Skenario 1b - GET Semua (Filter ?q=laki)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/jeniskelamin?q=laki",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jeniskelamin"],
+              "query": [{ "key": "q", "value": "laki" }]
+            },
+            "description": "Filter data jenis kelamin berdasarkan kata kunci 'laki'.\nExpected: HTTP 200, hanya data LAKI-LAKI."
+          }
+        },
+        {
+          "name": "Skenario 2 - GET by ID (Berhasil)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/jeniskelamin/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jeniskelamin", "1"]
+            },
+            "description": "Mengambil data jenis kelamin dengan ID=1.\nExpected: HTTP 200."
+          }
+        },
+        {
+          "name": "Skenario 3 - GET by ID (404 Tidak Ditemukan)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/jeniskelamin/999",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jeniskelamin", "999"]
+            },
+            "description": "Mencoba mengambil data dengan ID=999 yang tidak ada.\nExpected: HTTP 404."
+          }
+        },
+        {
+          "name": "Skenario 4 - POST Tambah (Berhasil)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_jenis_kelamin\": 3,\n  \"jenis_kelamin\": \"TIDAK DIKETAHUI\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/jeniskelamin",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jeniskelamin"]
+            },
+            "description": "Menambah data jenis kelamin baru dengan ID=3.\nExpected: HTTP 201 Created."
+          }
+        },
+        {
+          "name": "Skenario 5 - POST (400 Body Kosong)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/jeniskelamin",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jeniskelamin"]
+            },
+            "description": "POST dengan body kosong.\nExpected: HTTP 400."
+          }
+        },
+        {
+          "name": "Skenario 6 - POST (422 Validasi Gagal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_jenis_kelamin\": 4\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/jeniskelamin",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jeniskelamin"]
+            },
+            "description": "POST tanpa field 'jenis_kelamin' yang wajib diisi.\nExpected: HTTP 422."
+          }
+        },
+        {
+          "name": "Skenario 7 - PUT Update Penuh (Berhasil)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_jenis_kelamin\": 3,\n  \"jenis_kelamin\": \"LAINNYA\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/jeniskelamin/3",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jeniskelamin", "3"]
+            },
+            "description": "Update penuh data ID=3.\nExpected: HTTP 200."
+          }
+        },
+        {
+          "name": "Skenario 8 - PUT Update (404 Tidak Ditemukan)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_jenis_kelamin\": 999,\n  \"jenis_kelamin\": \"TEST\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/jeniskelamin/999",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jeniskelamin", "999"]
+            },
+            "description": "Update data dengan ID=999 yang tidak ada.\nExpected: HTTP 404."
+          }
+        },
+        {
+          "name": "Skenario 9 - PATCH Update Sebagian (Berhasil)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jenis_kelamin\": \"TIDAK DIKETAHUI\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/jeniskelamin/3",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jeniskelamin", "3"]
+            },
+            "description": "Update sebagian pada ID=3.\nExpected: HTTP 200."
+          }
+        },
+        {
+          "name": "Skenario 10 - DELETE (Berhasil)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/jeniskelamin/3",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jeniskelamin", "3"]
+            },
+            "description": "Menghapus data ID=3.\nExpected: HTTP 200."
+          }
+        },
+        {
+          "name": "Skenario 11 - DELETE (404 Tidak Ditemukan)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/jeniskelamin/999",
+              "host": ["{{base_url}}"],
+              "path": ["api", "jeniskelamin", "999"]
+            },
+            "description": "Menghapus data ID=999 yang tidak ada.\nExpected: HTTP 404."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Kelompok Usia",
+      "item": [
+        {
+          "name": "GET Semua Kelompok Usia",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/kelompokusia", "host": ["{{base_url}}"], "path": ["api", "kelompokusia"] }
+          }
+        },
+        {
+          "name": "GET Kelompok Usia by ID=1 (Berhasil)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/kelompokusia/1", "host": ["{{base_url}}"], "path": ["api", "kelompokusia", "1"] }
+          }
+        },
+        {
+          "name": "GET Kelompok Usia by ID=999 (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/kelompokusia/999", "host": ["{{base_url}}"], "path": ["api", "kelompokusia", "999"] }
+          }
+        },
+        {
+          "name": "POST Tambah Kelompok Usia (Berhasil)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usia\": 99,\n  \"rentang_usia\": \"75+\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/kelompokusia", "host": ["{{base_url}}"], "path": ["api", "kelompokusia"] }
+          }
+        },
+        {
+          "name": "POST Kelompok Usia (400 Body Kosong)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{base_url}}/api/kelompokusia", "host": ["{{base_url}}"], "path": ["api", "kelompokusia"] }
+          }
+        },
+        {
+          "name": "PUT Update Kelompok Usia (Berhasil)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usia\": 99,\n  \"rentang_usia\": \"75-79\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/kelompokusia/99", "host": ["{{base_url}}"], "path": ["api", "kelompokusia", "99"] }
+          }
+        },
+        {
+          "name": "PUT Kelompok Usia (404 Tidak Ditemukan)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usia\": 999,\n  \"rentang_usia\": \"TEST\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/kelompokusia/999", "host": ["{{base_url}}"], "path": ["api", "kelompokusia", "999"] }
+          }
+        },
+        {
+          "name": "PATCH Update Kelompok Usia (Berhasil)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rentang_usia\": \"75+\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/kelompokusia/99", "host": ["{{base_url}}"], "path": ["api", "kelompokusia", "99"] }
+          }
+        },
+        {
+          "name": "DELETE Kelompok Usia (Berhasil)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/kelompokusia/99", "host": ["{{base_url}}"], "path": ["api", "kelompokusia", "99"] }
+          }
+        },
+        {
+          "name": "DELETE Kelompok Usia (404 Tidak Ditemukan)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/kelompokusia/999", "host": ["{{base_url}}"], "path": ["api", "kelompokusia", "999"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Wilayah Provinsi",
+      "item": [
+        {
+          "name": "GET Semua Wilayah Provinsi",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahprovinsi", "host": ["{{base_url}}"], "path": ["api", "wilayahprovinsi"] }
+          }
+        },
+        {
+          "name": "GET Wilayah Provinsi by ID=1 (Berhasil)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahprovinsi/1", "host": ["{{base_url}}"], "path": ["api", "wilayahprovinsi", "1"] }
+          }
+        },
+        {
+          "name": "GET Wilayah Provinsi by ID=999 (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahprovinsi/999", "host": ["{{base_url}}"], "path": ["api", "wilayahprovinsi", "999"] }
+          }
+        },
+        {
+          "name": "POST Tambah Wilayah Provinsi (Berhasil)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_provinsi\": 99,\n  \"nama_provinsi\": \"PROVINSI TEST\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/wilayahprovinsi", "host": ["{{base_url}}"], "path": ["api", "wilayahprovinsi"] }
+          }
+        },
+        {
+          "name": "POST Wilayah Provinsi (400 Body Kosong)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{base_url}}/api/wilayahprovinsi", "host": ["{{base_url}}"], "path": ["api", "wilayahprovinsi"] }
+          }
+        },
+        {
+          "name": "PUT Update Wilayah Provinsi (Berhasil)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_provinsi\": 99,\n  \"nama_provinsi\": \"PROVINSI BARU\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/wilayahprovinsi/99", "host": ["{{base_url}}"], "path": ["api", "wilayahprovinsi", "99"] }
+          }
+        },
+        {
+          "name": "PUT Wilayah Provinsi (404 Tidak Ditemukan)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_provinsi\": 999,\n  \"nama_provinsi\": \"TEST\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/wilayahprovinsi/999", "host": ["{{base_url}}"], "path": ["api", "wilayahprovinsi", "999"] }
+          }
+        },
+        {
+          "name": "PATCH Update Wilayah Provinsi (Berhasil)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_provinsi\": \"PROVINSI TEST UPDATED\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/wilayahprovinsi/99", "host": ["{{base_url}}"], "path": ["api", "wilayahprovinsi", "99"] }
+          }
+        },
+        {
+          "name": "DELETE Wilayah Provinsi (Berhasil)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahprovinsi/99", "host": ["{{base_url}}"], "path": ["api", "wilayahprovinsi", "99"] }
+          }
+        },
+        {
+          "name": "DELETE Wilayah Provinsi (404 Tidak Ditemukan)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahprovinsi/999", "host": ["{{base_url}}"], "path": ["api", "wilayahprovinsi", "999"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Wilayah Kabupaten",
+      "item": [
+        {
+          "name": "GET Semua Wilayah Kabupaten",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahkabupaten", "host": ["{{base_url}}"], "path": ["api", "wilayahkabupaten"] }
+          }
+        },
+        {
+          "name": "GET Wilayah Kabupaten by ID=1 (Berhasil)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahkabupaten/1", "host": ["{{base_url}}"], "path": ["api", "wilayahkabupaten", "1"] }
+          }
+        },
+        {
+          "name": "GET Wilayah Kabupaten by ID=999 (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahkabupaten/999", "host": ["{{base_url}}"], "path": ["api", "wilayahkabupaten", "999"] }
+          }
+        },
+        {
+          "name": "POST Tambah Wilayah Kabupaten (Berhasil)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_kabupaten\": 99,\n  \"nama_kabupaten_kota\": \"KABUPATEN TEST\",\n  \"id_provinsi\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/wilayahkabupaten", "host": ["{{base_url}}"], "path": ["api", "wilayahkabupaten"] }
+          }
+        },
+        {
+          "name": "PUT Update Wilayah Kabupaten (Berhasil)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_kabupaten\": 99,\n  \"nama_kabupaten_kota\": \"KABUPATEN BARU\",\n  \"id_provinsi\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/wilayahkabupaten/99", "host": ["{{base_url}}"], "path": ["api", "wilayahkabupaten", "99"] }
+          }
+        },
+        {
+          "name": "PATCH Update Wilayah Kabupaten (Berhasil)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_kabupaten_kota\": \"KABUPATEN UPDATED\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/wilayahkabupaten/99", "host": ["{{base_url}}"], "path": ["api", "wilayahkabupaten", "99"] }
+          }
+        },
+        {
+          "name": "DELETE Wilayah Kabupaten (Berhasil)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahkabupaten/99", "host": ["{{base_url}}"], "path": ["api", "wilayahkabupaten", "99"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Wilayah Kecamatan",
+      "item": [
+        {
+          "name": "GET Semua Wilayah Kecamatan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahkecamatan", "host": ["{{base_url}}"], "path": ["api", "wilayahkecamatan"] }
+          }
+        },
+        {
+          "name": "GET Wilayah Kecamatan by ID=1 (Berhasil)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahkecamatan/1", "host": ["{{base_url}}"], "path": ["api", "wilayahkecamatan", "1"] }
+          }
+        },
+        {
+          "name": "GET Wilayah Kecamatan by ID=99999 (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahkecamatan/99999", "host": ["{{base_url}}"], "path": ["api", "wilayahkecamatan", "99999"] }
+          }
+        },
+        {
+          "name": "POST Tambah Wilayah Kecamatan (Berhasil)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_kecamatan\": 9999,\n  \"nama_kecamatan\": \"KECAMATAN TEST\",\n  \"id_kabupaten\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/wilayahkecamatan", "host": ["{{base_url}}"], "path": ["api", "wilayahkecamatan"] }
+          }
+        },
+        {
+          "name": "PUT Update Wilayah Kecamatan (Berhasil)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_kecamatan\": 9999,\n  \"nama_kecamatan\": \"KECAMATAN BARU\",\n  \"id_kabupaten\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/wilayahkecamatan/9999", "host": ["{{base_url}}"], "path": ["api", "wilayahkecamatan", "9999"] }
+          }
+        },
+        {
+          "name": "DELETE Wilayah Kecamatan (Berhasil)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahkecamatan/9999", "host": ["{{base_url}}"], "path": ["api", "wilayahkecamatan", "9999"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Wilayah Kelurahan",
+      "item": [
+        {
+          "name": "GET Semua Wilayah Kelurahan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahkelurahan", "host": ["{{base_url}}"], "path": ["api", "wilayahkelurahan"] }
+          }
+        },
+        {
+          "name": "GET Wilayah Kelurahan by ID=1 (Berhasil)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahkelurahan/1", "host": ["{{base_url}}"], "path": ["api", "wilayahkelurahan", "1"] }
+          }
+        },
+        {
+          "name": "GET Wilayah Kelurahan by ID=99999 (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahkelurahan/99999", "host": ["{{base_url}}"], "path": ["api", "wilayahkelurahan", "99999"] }
+          }
+        },
+        {
+          "name": "POST Tambah Wilayah Kelurahan (Berhasil)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_kelurahan\": 99999,\n  \"nama_kelurahan\": \"KELURAHAN TEST\",\n  \"id_kecamatan\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/wilayahkelurahan", "host": ["{{base_url}}"], "path": ["api", "wilayahkelurahan"] }
+          }
+        },
+        {
+          "name": "DELETE Wilayah Kelurahan (Berhasil)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/wilayahkelurahan/99999", "host": ["{{base_url}}"], "path": ["api", "wilayahkelurahan", "99999"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Fakta Penduduk",
+      "item": [
+        {
+          "name": "GET Semua Fakta Penduduk",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/faktapenduduk", "host": ["{{base_url}}"], "path": ["api", "faktapenduduk"] }
+          }
+        },
+        {
+          "name": "GET Fakta Penduduk Filter Tahun 2013",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/faktapenduduk?tahun=2013",
+              "host": ["{{base_url}}"],
+              "path": ["api", "faktapenduduk"],
+              "query": [{ "key": "tahun", "value": "2013" }]
+            }
+          }
+        },
+        {
+          "name": "GET Fakta Penduduk by ID=1 (Berhasil)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/faktapenduduk/1", "host": ["{{base_url}}"], "path": ["api", "faktapenduduk", "1"] }
+          }
+        },
+        {
+          "name": "GET Fakta Penduduk by ID=999999 (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/faktapenduduk/999999", "host": ["{{base_url}}"], "path": ["api", "faktapenduduk", "999999"] }
+          }
+        },
+        {
+          "name": "POST Tambah Fakta Penduduk (Berhasil)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 99999,\n  \"id_kelurahan\": 1,\n  \"id_usia\": 1,\n  \"id_jenis_kelamin\": 1,\n  \"tahun\": 2024,\n  \"jumlah_penduduk\": 1500\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/faktapenduduk", "host": ["{{base_url}}"], "path": ["api", "faktapenduduk"] }
+          }
+        },
+        {
+          "name": "POST Fakta Penduduk (400 Body Kosong)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{base_url}}/api/faktapenduduk", "host": ["{{base_url}}"], "path": ["api", "faktapenduduk"] }
+          }
+        },
+        {
+          "name": "POST Fakta Penduduk (422 Validasi Gagal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 88888\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/faktapenduduk", "host": ["{{base_url}}"], "path": ["api", "faktapenduduk"] }
+          }
+        },
+        {
+          "name": "PUT Update Fakta Penduduk (Berhasil)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 99999,\n  \"id_kelurahan\": 1,\n  \"id_usia\": 2,\n  \"id_jenis_kelamin\": 2,\n  \"tahun\": 2024,\n  \"jumlah_penduduk\": 2000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/faktapenduduk/99999", "host": ["{{base_url}}"], "path": ["api", "faktapenduduk", "99999"] }
+          }
+        },
+        {
+          "name": "PUT Fakta Penduduk (404 Tidak Ditemukan)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 999999,\n  \"id_kelurahan\": 1,\n  \"id_usia\": 1,\n  \"id_jenis_kelamin\": 1,\n  \"tahun\": 2024,\n  \"jumlah_penduduk\": 100\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/faktapenduduk/999999", "host": ["{{base_url}}"], "path": ["api", "faktapenduduk", "999999"] }
+          }
+        },
+        {
+          "name": "PATCH Update Fakta Penduduk (Berhasil)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah_penduduk\": 2500\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/api/faktapenduduk/99999", "host": ["{{base_url}}"], "path": ["api", "faktapenduduk", "99999"] }
+          }
+        },
+        {
+          "name": "DELETE Fakta Penduduk (Berhasil)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/faktapenduduk/99999", "host": ["{{base_url}}"], "path": ["api", "faktapenduduk", "99999"] }
+          }
+        },
+        {
+          "name": "DELETE Fakta Penduduk (404 Tidak Ditemukan)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/faktapenduduk/999999", "host": ["{{base_url}}"], "path": ["api", "faktapenduduk", "999999"] }
+          }
+        }
+      ]
+    }
+  ]
+}
