@@ -43,7 +43,27 @@ API_BASE_URL = 'http://localhost:8080/api'
 
 ---
 
-## 2. Menjalankan Aplikasi
+## 2. Deploy Database ke VM Baru (Migrations & Seeds)
+
+Jika Anda men-deploy proyek ke VM baru dengan PostgreSQL kosong:
+
+1. Buat database kosong `db_soundtrack` di PostgreSQL 16 VM:
+   ```sql
+   CREATE DATABASE db_soundtrack;
+   ```
+2. Pastikan `backend/.env` sudah diisi kredensial PostgreSQL VM tersebut.
+3. Jalankan migration untuk membuat seluruh tabel, constraint, index, ekstensi `pgcrypto`, dan view `v_soundtracks_detail`, lalu jalankan seeder untuk mengisi seluruh 15.669 baris data katalog:
+   ```bash
+   cd backend
+   php spark migrate
+   php spark db:seed SoundtrackDatabaseSeeder
+   php spark db:test-all
+   ```
+   *(Catatan: Migration dan seeder bersifat idempoten sehingga aman dijalankan ulang tanpa menduplikasi data.)*
+
+---
+
+## 3. Menjalankan Aplikasi
 
 Uji koneksi database PostgreSQL `db_soundtrack` dari folder `backend/`:
 ```bash
@@ -64,7 +84,7 @@ php spark serve --port 8081
 
 ---
 
-## 3. Daftar Endpoint Backend REST API
+## 4. Daftar Endpoint Backend REST API
 
 ### Katalog Publik (Bebas Diakses Guest — Tanpa `audio_url` / `preview_url`)
 - `GET /api/soundtracks` — Pagination (`page`, `limit`), pencarian (`q`), filter `media_type` (`ANIME`/`FILM`), `usage_type` (`OPENING`, `ENDING`, `BGM`, `INSERT_SONG`, `THEME_SONG`, `SCORE_COMPOSER`, `OST_ALBUM`, `OST_TRACK`), `partner_source` (`ANITRACK`/`BIOSKOP`), `partner_media_id`, `has_audio`.
