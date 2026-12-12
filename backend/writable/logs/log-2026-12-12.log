@@ -1,0 +1,30 @@
+ERROR - 2026-12-12 12:35:19 --> Error connecting to the database: ErrorException: pg_connect(): Unable to connect to PostgreSQL server: FATAL:  database « db_anitrack » tidak ada in D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Database\Postgre\Connection.php:78
+Stack trace:
+#0 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(2, 'pg_connect(): U...', 'D:\\SEMESTER 5\\M...', 78)
+#1 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Database\Postgre\Connection.php(78): pg_connect('host=localhost ...')
+#2 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Database\BaseConnection.php(419): CodeIgniter\Database\Postgre\Connection->connect(false)
+#3 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Database\BaseConnection.php(654): CodeIgniter\Database\BaseConnection->initialize()
+#4 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT "anime"....', Array, false)
+#5 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\app\Models\AnimeModel.php(61): CodeIgniter\Database\BaseBuilder->get()
+#6 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\app\Commands\TestDb.php(40): App\Models\AnimeModel->getMovies(3, 8.0)
+#7 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\CLI\Commands.php(74): App\Commands\TestDb->run(Array)
+#8 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\CLI\Console.php(47): CodeIgniter\CLI\Commands->run('db:test-all', Array)
+#9 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Boot.php(442): CodeIgniter\CLI\Console->run()
+#10 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Boot.php(166): CodeIgniter\Boot::runCommand(Object(CodeIgniter\CLI\Console))
+#11 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\spark(87): CodeIgniter\Boot::bootSpark(Object(Config\Paths))
+#12 {main}
+ERROR - 2026-12-12 12:35:19 --> Error connecting to the database: ErrorException: pg_connect(): Unable to connect to PostgreSQL server: FATAL:  database « db_bioskop » tidak ada in D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Database\Postgre\Connection.php:78
+Stack trace:
+#0 [internal function]: CodeIgniter\Debug\Exceptions->errorHandler(2, 'pg_connect(): U...', 'D:\\SEMESTER 5\\M...', 78)
+#1 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Database\Postgre\Connection.php(78): pg_connect('host=localhost ...')
+#2 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Database\BaseConnection.php(419): CodeIgniter\Database\Postgre\Connection->connect(false)
+#3 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Database\BaseConnection.php(654): CodeIgniter\Database\BaseConnection->initialize()
+#4 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Database\BaseBuilder.php(1649): CodeIgniter\Database\BaseConnection->query('SELECT *\nFROM "...', Array, false)
+#5 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\app\Models\StudioModel.php(40): CodeIgniter\Database\BaseBuilder->get()
+#6 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\app\Commands\TestDb.php(54): App\Models\StudioModel->getStudios()
+#7 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\CLI\Commands.php(74): App\Commands\TestDb->run(Array)
+#8 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\CLI\Console.php(47): CodeIgniter\CLI\Commands->run('db:test-all', Array)
+#9 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Boot.php(442): CodeIgniter\CLI\Console->run()
+#10 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\system\Boot.php(166): CodeIgniter\Boot::runCommand(Object(CodeIgniter\CLI\Console))
+#11 D:\SEMESTER 5\Manajemen Basis data client server\Project_Clientserver_API\spark(87): CodeIgniter\Boot::bootSpark(Object(Config\Paths))
+#12 {main}

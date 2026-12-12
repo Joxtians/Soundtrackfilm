@@ -1,0 +1,36 @@
+<?php
+
+use CodeIgniter\Router\RouteCollection;
+
+/**
+ * @var RouteCollection $routes
+ */
+$routes->get('/', 'Home::index');
+
+$routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($routes) {
+    // Mendukung preflight CORS untuk seluruh endpoint API
+    $routes->options('(:any)', static function () {
+        return service('response')->setStatusCode(204);
+    });
+
+    // Autentikasi pengguna & manajemen sesi
+    $routes->post('auth/register', 'AuthController::register');
+    $routes->post('auth/login', 'AuthController::login');
+    $routes->post('auth/refresh', 'AuthController::refresh');
+    $routes->post('auth/logout', 'AuthController::logout');
+    $routes->get('auth/me', 'AuthController::me', ['filter' => 'auth_api']);
+
+    // Endpoint terproteksi audio wajib didaftarkan sebelum route detail (:segment)
+    $routes->get('soundtracks', 'SoundtrackController::index');
+    $routes->get('soundtracks/(:segment)/audio', 'SoundtrackController::audio/$1', ['filter' => 'auth_api']);
+    $routes->get('soundtracks/(:segment)', 'SoundtrackController::show/$1');
+
+    // Integrasi lookup partner (ANITRACK / BIOSKOP)
+    $routes->get('partners/(:segment)/(:segment)/(:segment)/soundtracks', 'PartnerController::soundtracks/$1/$2/$3');
+
+    // Katalog artis & karya (film/anime)
+    $routes->get('artists', 'ArtistController::index');
+    $routes->get('artists/(:num)', 'ArtistController::show/$1');
+    $routes->get('works', 'WorkController::index');
+    $routes->get('works/(:num)', 'WorkController::show/$1');
+});

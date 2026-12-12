@@ -1,61 +1,89 @@
-# CodeIgniter 4 Framework
+# Katalog Soundtrack Film & Anime (`db_soundtrack`) — CodeIgniter 4
 
-## What is CodeIgniter?
+Proyek ini terdiri dari **dua aplikasi CodeIgniter 4 terpisah**:
+1. **`backend/`** (port `8080`): Server REST API berbahasa PHP/CodeIgniter 4 yang terhubung ke PostgreSQL 16 (`db_soundtrack`).
+2. **`frontend/`** (port `8081`): Aplikasi web katalog soundtrack berbasis CodeIgniter 4 yang mengonsumsi Backend REST API melalui HTTP (`KlienApiSoundtrack`) dengan sistem *Gated Audio Player*.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+---
 
-This repository holds the distributable version of the framework.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+## 1. Konfigurasi Environment (`.env`)
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+Seluruh kredensial database dan rahasia token dibaca dari `.env` (jangan pernah di-hardcode di kode):
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+### `backend/.env`
+Salin dari `backend/.env.example` dan sesuaikan nilainya:
+```ini
+CI_ENVIRONMENT = development
+app.baseURL = 'http://localhost:8080/'
+app.indexPage = ''
 
-## Important Change with index.php
+database.default.hostname = localhost
+database.default.database = db_soundtrack
+database.default.username = postgres
+database.default.password = <password_postgres>
+database.default.DBDriver = Postgre
+database.default.port = 5432
+database.default.schema = public
+database.default.charset = utf8
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+AUTH_TOKEN_SECRET = <string_acak_minimal_32_karakter>
+AUTH_ACCESS_TTL = 3600
+AUTH_REFRESH_TTL = 604800
+CORS_ALLOWED_ORIGINS = 'http://localhost:8081,http://127.0.0.1:8081'
+```
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+### `frontend/.env`
+Salin dari `frontend/.env.example`:
+```ini
+CI_ENVIRONMENT = development
+app.baseURL = 'http://localhost:8081/'
+app.indexPage = ''
+API_BASE_URL = 'http://localhost:8080/api'
+```
 
-**Please** read the user guide for a better explanation of how CI4 works!
+---
 
-## Repository Management
+## 2. Menjalankan Aplikasi
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+Uji koneksi database PostgreSQL `db_soundtrack` dari folder `backend/`:
+```bash
+cd backend
+php spark db:test-all
+```
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+Jalankan server Backend dan Frontend di dua terminal terpisah:
+```bash
+# Terminal 1 (Backend REST API - http://localhost:8080)
+cd backend
+php spark serve --port 8080
 
-## Contributing
+# Terminal 2 (Frontend Web CI4 - http://localhost:8081)
+cd frontend
+php spark serve --port 8081
+```
 
-We welcome contributions from the community.
+---
 
-Please read the [*Contributing to CodeIgniter*](https://github.com/codeigniter4/CodeIgniter4/blob/develop/CONTRIBUTING.md) section in the development repository.
+## 3. Daftar Endpoint Backend REST API
 
-## Server Requirements
+### Katalog Publik (Bebas Diakses Guest — Tanpa `audio_url` / `preview_url`)
+- `GET /api/soundtracks` — Pagination (`page`, `limit`), pencarian (`q`), filter `media_type` (`ANIME`/`FILM`), `usage_type` (`OPENING`, `ENDING`, `BGM`, `INSERT_SONG`, `THEME_SONG`, `SCORE_COMPOSER`, `OST_ALBUM`, `OST_TRACK`), `partner_source` (`ANITRACK`/`BIOSKOP`), `partner_media_id`, `has_audio`.
+- `GET /api/soundtracks/{slugOrId}` — Detail lengkap lagu dari `v_soundtracks_detail`, metadata `media_work`, daftar profil artis (`artists_json` berisi `photo_url` & `short_description`), dan daftar `scene_appearances` dari `track_scene_appearances`.
+- `GET /api/artists` — Daftar artis/komposer dengan filter `q`, `has_photo`, dan pagination.
+- `GET /api/artists/{id}` — Profil artis beserta daftar soundtrack terkait.
+- `GET /api/works` — Katalog film & anime dengan filter `q`, `media_type`, `partner_source`, `release_year`.
+- `GET /api/works/{id}` — Detail karya (`media_works`) beserta daftar soundtrack terkait.
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+### Integrasi Partner
+- `GET /api/soundtracks?media_type=ANIME&partner_media_id=16498`
+- `GET /api/partners/{partnerSource}/{mediaType}/{partnerMediaId}/soundtracks`
+  - Contoh Anime (`ANITRACK`): `/api/partners/ANITRACK/ANIME/16498/soundtracks`
+  - Contoh Film (`BIOSKOP`): `/api/partners/BIOSKOP/FILM/1423191/soundtracks`
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
-
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
-
-Additionally, make sure that the following extensions are enabled in your PHP:
-
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+### Autentikasi & Pemutar Audio Terproteksi
+- `POST /api/auth/register` — Registrasi akun (`users`) + membuat sesi (`user_sessions`).
+- `POST /api/auth/login` — Login (`identifier`/`email`/`username` + `password`), memperbarui `users.last_login_at`, dan menyimpan refresh token hash di `user_sessions`.
+- `POST /api/auth/refresh` — Rotasi access token & refresh token.
+- `POST /api/auth/logout` — Mencabut sesi (`revoked_at`) pada `user_sessions`.
+- `GET /api/auth/me` *(Bearer Token)* — Profil pengguna aktif dan ringkasan riwayat pemutaran.
+- `GET /api/soundtracks/{slugOrId}/audio` *(Bearer Token)* — Mengembalikan `401` jika guest; jika terautentikasi, mencatat log ke `audio_play_logs` dan mengembalikan `audio_url` serta `audio_mime_type`.
