@@ -219,7 +219,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
     </div>
 
     <!-- DRAWER ANTREAN PUTAR -->
-    <aside id="panel-antrean-putar" class="hidden fixed right-3 bottom-36 md:bottom-24 z-50 w-80 max-w-[calc(100vw-1.5rem)] max-h-80 rounded-2xl border border-white/15 bg-[#1B1B21]/95 backdrop-blur-lg shadow-2xl flex flex-col overflow-hidden" aria-label="Antrean putar">
+    <aside id="panel-antrean-putar" class="hidden fixed right-3 bottom-36 md:bottom-24 z-50 w-80 max-w-[calc(100vw-1.5rem)] max-h-80 rounded-2xl border border-white/15 bg-[#1B1B21]/95 backdrop-blur-lg shadow-2xl flex-col overflow-hidden" aria-label="Antrean putar">
         <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
             <div>
                 <h2 class="text-xs font-bold uppercase tracking-wider text-[#FBBF24]">Antrean Putar</h2>
@@ -332,7 +332,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
     <div id="wadah-toast" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
     <!-- MODAL WAJIB LOGIN BELAKANG LAYAR (Gated Audio Player) -->
-    <div id="modal-wajib-login" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="judul-modal-login">
+    <div id="modal-wajib-login" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/80 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="judul-modal-login">
         <div class="w-full max-w-md rounded-2xl border border-white/15 bg-[#1B1B21] p-6 sm:p-7 shadow-2xl">
             <div class="flex items-start justify-between gap-4">
                 <div class="flex items-center gap-3.5 min-w-0">
@@ -465,11 +465,13 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 }
 
                 modalLogin.classList.remove('hidden');
+                modalLogin.classList.add('flex');
             }
 
             if (tombolTutupModal) {
                 tombolTutupModal.addEventListener('click', function () {
                     modalLogin.classList.add('hidden');
+                    modalLogin.classList.remove('flex');
                 });
             }
 
@@ -477,6 +479,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 modalLogin.addEventListener('click', function (e) {
                     if (e.target === modalLogin) {
                         modalLogin.classList.add('hidden');
+                        modalLogin.classList.remove('flex');
                     }
                 });
             }
@@ -691,13 +694,16 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             if (tombolBukaAntrean && panelAntrean) {
                 tombolBukaAntrean.addEventListener('click', function () {
                     susunAntreanDariHalaman();
-                    panelAntrean.classList.toggle('hidden');
+                    const sedangTertutup = panelAntrean.classList.contains('hidden');
+                    panelAntrean.classList.toggle('hidden', !sedangTertutup);
+                    panelAntrean.classList.toggle('flex', sedangTertutup);
                 });
             }
 
             if (tombolTutupAntrean && panelAntrean) {
                 tombolTutupAntrean.addEventListener('click', function () {
                     panelAntrean.classList.add('hidden');
+                    panelAntrean.classList.remove('flex');
                 });
             }
 

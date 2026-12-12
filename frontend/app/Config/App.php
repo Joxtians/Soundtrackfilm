@@ -199,4 +199,19 @@ class App extends BaseConfig
      * @see http://www.w3.org/TR/CSP/
      */
     public bool $CSPEnabled = false;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Menyesuaikan baseURL dengan host & port request browser aktif agar tautan tidak rusak saat port berubah
+        if (! is_cli() && ! empty($_SERVER['HTTP_HOST'])) {
+            $protoForwarded = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+            $pakaiHttps     = (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || $protoForwarded === 'https';
+            $skema          = $pakaiHttps ? 'https' : 'http';
+            $hostAktif      = trim((string) $_SERVER['HTTP_HOST']);
+
+            $this->baseURL = $skema . '://' . $hostAktif . '/';
+        }
+    }
 }

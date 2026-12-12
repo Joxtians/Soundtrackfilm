@@ -68,7 +68,7 @@ $totalData    = (int) ($pagination['total'] ?? 0);
                                     <span class="mt-1 text-[11px]"><?= esc($karya['media_type']) ?></span>
                                 </div>
                             <?php endif; ?>
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"></div>
+                            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"></div>
 
                             <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
                                 <span class="px-2 py-0.5 rounded-md bg-black/75 text-[10px] font-bold <?= $isAnime ? 'text-[#2DD4BF]' : 'text-[#E05A33]' ?>"><?= esc($karya['media_type']) ?></span>

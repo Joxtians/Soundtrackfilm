@@ -2,3 +2,12 @@
 .env
 .env.*
 !.env.example
+
+# CodeIgniter 4 runtime & debug files
+**/writable/cache/*
+**/writable/debugbar/*
+**/writable/logs/*
+**/writable/session/*
+**/writable/uploads/*
+!**/writable/**/index.html
+!**/writable/**/.htaccess

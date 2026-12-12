@@ -8,14 +8,34 @@ class Mitra extends BaseController
 {
     public function index(): string
     {
-        $klienApi      = new KlienApiSoundtrack();
         $sumberPartner = strtoupper(trim((string) ($this->request->getGet('partner_source') ?? '')));
         $tipeMedia     = strtoupper(trim((string) ($this->request->getGet('media_type') ?? '')));
         $idPartner     = trim((string) ($this->request->getGet('partner_media_id') ?? ''));
 
-        $hasilLookup    = null;
-        $pesanLookup    = null;
-        $sedangLookup   = ($sumberPartner !== '' || $tipeMedia !== '' || $idPartner !== '');
+        return $this->tampilkanHalamanMitra($sumberPartner, $tipeMedia, $idPartner);
+    }
+
+    /**
+     * Menangani rute langsung /mitra/{partnerSource}/{mediaType}/{partnerMediaId}.
+     */
+    public function lookup(string $sumberPartner, string $tipeMedia, string $idPartner): string
+    {
+        return $this->tampilkanHalamanMitra(
+            strtoupper(trim($sumberPartner)),
+            strtoupper(trim($tipeMedia)),
+            trim($idPartner)
+        );
+    }
+
+    /**
+     * Merender halaman integrasi mitra beserta hasil lookup bila parameter diisi.
+     */
+    private function tampilkanHalamanMitra(string $sumberPartner, string $tipeMedia, string $idPartner): string
+    {
+        $klienApi     = new KlienApiSoundtrack();
+        $hasilLookup  = null;
+        $pesanLookup  = null;
+        $sedangLookup = ($sumberPartner !== '' || $tipeMedia !== '' || $idPartner !== '');
 
         if ($sedangLookup) {
             if ($sumberPartner === '' || $tipeMedia === '' || $idPartner === '') {
@@ -42,17 +62,17 @@ class Mitra extends BaseController
         $responsBioskop  = $klienApi->ambilGet('/works', ['partner_source' => 'BIOSKOP', 'limit' => 8, 'page' => 1]);
 
         return view('mitra/index', [
-            'judulHalaman'    => 'Integrasi Mitra Anime & Bioskop',
-            'sumberPartner'   => $sumberPartner !== '' ? $sumberPartner : 'ANITRACK',
-            'tipeMedia'       => $tipeMedia !== '' ? $tipeMedia : 'ANIME',
-            'idPartner'       => $idPartner,
-            'sedangLookup'    => $sedangLookup,
-            'hasilLookup'     => $hasilLookup,
-            'pesanLookup'     => $pesanLookup,
-            'karyaAnitrack'   => $responsAnitrack['isi']['data'] ?? [],
-            'totalAnitrack'   => (int) ($responsAnitrack['isi']['pagination']['total'] ?? 0),
-            'karyaBioskop'    => $responsBioskop['isi']['data'] ?? [],
-            'totalBioskop'    => (int) ($responsBioskop['isi']['pagination']['total'] ?? 0),
+            'judulHalaman'  => 'Integrasi Mitra Anime & Bioskop',
+            'sumberPartner' => $sumberPartner !== '' ? $sumberPartner : 'ANITRACK',
+            'tipeMedia'     => $tipeMedia !== '' ? $tipeMedia : 'ANIME',
+            'idPartner'     => $idPartner,
+            'sedangLookup'  => $sedangLookup,
+            'hasilLookup'   => $hasilLookup,
+            'pesanLookup'   => $pesanLookup,
+            'karyaAnitrack' => $responsAnitrack['isi']['data'] ?? [],
+            'totalAnitrack' => (int) ($responsAnitrack['isi']['pagination']['total'] ?? 0),
+            'karyaBioskop'  => $responsBioskop['isi']['data'] ?? [],
+            'totalBioskop'  => (int) ($responsBioskop['isi']['pagination']['total'] ?? 0),
         ]);
     }
 }

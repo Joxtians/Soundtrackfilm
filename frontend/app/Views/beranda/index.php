@@ -56,7 +56,7 @@ $pillCepat = [
                 <?php if ($gambarUtama !== ''): ?>
                     <img src="<?= esc($gambarUtama) ?>" alt="<?= esc($laguUtama['track_title']) ?>" class="absolute inset-0 w-full h-full object-cover opacity-55 transition-transform duration-700 ease-out group-hover:scale-105">
                 <?php endif; ?>
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-[#0B0B0D]/75 to-transparent"></div>
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-[#0B0B0D]/75 to-transparent"></div>
 
                 <div class="relative z-10 p-6 sm:p-8">
                     <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
@@ -426,7 +426,7 @@ $pillCepat = [
                             <?php else: ?>
                                 <div class="w-full h-full flex items-center justify-center p-3 text-center text-xs font-semibold text-stone-400"><?= esc($karya['title']) ?></div>
                             <?php endif; ?>
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
                             <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/75 text-[10px] font-bold <?= $isAnimeKarya ? 'text-[#2DD4BF]' : 'text-[#E05A33]' ?>"><?= esc($karya['media_type']) ?></span>
                         </div>
                         <p class="text-sm font-bold text-white truncate group-hover:text-[#FBBF24]"><?= esc($karya['title']) ?></p>
