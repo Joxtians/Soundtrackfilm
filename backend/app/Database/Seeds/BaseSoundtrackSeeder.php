@@ -17,7 +17,8 @@ abstract class BaseSoundtrackSeeder extends Seeder
         array $daftarKolom,
         string $kolomKonflik,
         array $kolomBoolean = [],
-        int $ukuranBatch = 200
+        int $ukuranBatch = 200,
+        array $kolomUpdateKonflik = []
     ): int {
         $pathFile = APPPATH . 'Database/Seeds/data/' . $namaFile;
         if (! is_file($pathFile)) {
@@ -47,6 +48,17 @@ abstract class BaseSoundtrackSeeder extends Seeder
         $placeholderBaris = '(' . implode(', ', array_fill(0, count($daftarKolom), '?')) . ')';
         $potonganBatch   = array_chunk($daftarBaris, max(1, $ukuranBatch));
 
+        // Tentukan aksi konflik: perbarui kolom tertentu atau abaikan baris yang sudah ada
+        if (! empty($kolomUpdateKonflik)) {
+            $bagianUpdate = [];
+            foreach ($kolomUpdateKonflik as $kolom) {
+                $bagianUpdate[] = $kolom . ' = EXCLUDED.' . $kolom;
+            }
+            $klausaKonflik = ' ON CONFLICT (' . $kolomKonflik . ') DO UPDATE SET ' . implode(', ', $bagianUpdate);
+        } else {
+            $klausaKonflik = ' ON CONFLICT (' . $kolomKonflik . ') DO NOTHING';
+        }
+
         $this->db->transStart();
 
         foreach ($potonganBatch as $batch) {
@@ -71,7 +83,7 @@ abstract class BaseSoundtrackSeeder extends Seeder
             $sql = 'INSERT INTO public.' . $namaTabel
                 . ' (' . $daftarKolomSql . ') VALUES '
                 . implode(', ', $daftarPlaceholder)
-                . ' ON CONFLICT (' . $kolomKonflik . ') DO NOTHING';
+                . $klausaKonflik;
 
             $this->db->query($sql, $nilaiParameter);
         }

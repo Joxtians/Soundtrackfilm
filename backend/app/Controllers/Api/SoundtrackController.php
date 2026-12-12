@@ -105,6 +105,10 @@ class SoundtrackController extends ResourceController
             return $this->failNotFound('Audio untuk soundtrack ini belum tersedia.');
         }
 
+        // Tandai apakah sumber audio berasal dari pratinjau Apple iTunes (durasi fisik 30 detik)
+        $adalahPratinjauItunes = str_contains($urlAudio, 'audio-ssl.itunes.apple.com')
+            || str_contains($urlAudio, 'AudioPreview');
+
         // Catat aktivitas pemutaran ke tabel audio_play_logs
         $modelLogPutar = new AudioPlayLogModel();
         $catatanPutar  = $modelLogPutar->catatPemutaran(
@@ -116,14 +120,16 @@ class SoundtrackController extends ResourceController
             'status'  => 200,
             'message' => 'Akses audio soundtrack diberikan.',
             'data'    => [
-                'track_id'        => (int) $dataAudio['track_id'],
-                'slug'            => $dataAudio['slug'],
-                'track_title'     => $dataAudio['track_title'],
-                'duration_ms'     => $dataAudio['duration_ms'],
-                'audio_url'       => $urlAudio,
-                'audio_mime_type' => $dataAudio['audio_mime_type'] ?? 'audio/mp4',
-                'play_id'         => $catatanPutar['play_id'],
-                'played_at'       => $catatanPutar['played_at'],
+                'track_id'          => (int) $dataAudio['track_id'],
+                'slug'              => $dataAudio['slug'],
+                'track_title'       => $dataAudio['track_title'],
+                'duration_ms'       => $dataAudio['duration_ms'],
+                'audio_url'         => $urlAudio,
+                'audio_mime_type'   => $dataAudio['audio_mime_type'] ?? 'audio/mp4',
+                'is_preview_audio'  => $adalahPratinjauItunes,
+                'audio_source_type' => $adalahPratinjauItunes ? 'ITUNES_PREVIEW_30S' : 'FULL_AUDIO',
+                'play_id'           => $catatanPutar['play_id'],
+                'played_at'         => $catatanPutar['played_at'],
             ],
         ]);
     }

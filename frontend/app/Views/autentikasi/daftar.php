@@ -63,15 +63,4 @@
     </div>
 </div>
 
-<script>
-    function toggleSandiDaftar(idInput, tombol) {
-        const input = document.getElementById(idInput);
-        if (!input) {
-            return;
-        }
-        const tersembunyi = input.type === 'password';
-        input.type = tersembunyi ? 'text' : 'password';
-        tombol.textContent = tersembunyi ? 'Tutup' : 'Lihat';
-    }
-</script>
 <?= $this->endSection() ?>

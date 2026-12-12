@@ -440,15 +440,4 @@ $pillCepat = [
     <?php endif; ?>
 </div>
 
-<script>
-    (function () {
-        const tombolToggle = document.getElementById('tombol-toggle-filter-lanjut');
-        const panelFilter  = document.getElementById('panel-filter-lanjut');
-        if (tombolToggle && panelFilter) {
-            tombolToggle.addEventListener('click', function () {
-                panelFilter.classList.toggle('hidden');
-            });
-        }
-    })();
-</script>
 <?= $this->endSection() ?>

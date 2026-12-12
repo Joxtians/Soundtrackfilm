@@ -47,6 +47,9 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
 </head>
 <body class="bg-[#0B0B0D] text-stone-100 font-sans antialiased overflow-x-hidden md:h-screen md:flex md:flex-col md:overflow-hidden min-h-screen flex flex-col">
 
+    <!-- INDIKATOR MUAT HALAMAN HALUS (PJAX) -->
+    <div id="indikator-muat-halaman" class="hidden fixed top-0 inset-x-0 h-0.5 bg-[#F59E0B] z-50 animate-pulse" aria-hidden="true"></div>
+
     <!-- TOP NAVIGATION BAR -->
     <header class="h-16 shrink-0 bg-[#0B0B0D]/95 border-b border-white/[0.08] px-3 sm:px-5 flex items-center justify-between gap-3 z-40">
         <!-- Logo Orisinal BelakangLayar (Bingkai Film + Gelombang Suara) -->
@@ -67,28 +70,29 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             </a>
 
             <!-- Navigasi Utama -->
-            <nav class="hidden lg:flex items-center gap-1 text-xs font-semibold" aria-label="Navigasi utama">
-                <a href="<?= base_url('/') ?>" class="px-3 py-2 rounded-lg transition-colors <?= $pathSekarang === '/' ? 'bg-white/10 text-white' : 'text-stone-400 hover:text-white hover:bg-white/5' ?>">
+            <nav id="nav-utama-desktop" class="hidden lg:flex items-center gap-1 text-xs font-semibold" aria-label="Navigasi utama">
+                <a href="<?= base_url('/') ?>" data-awalan-rute="/" class="px-3 py-2 rounded-lg transition-colors <?= $pathSekarang === '/' ? 'bg-white/10 text-white' : 'text-stone-400 hover:text-white hover:bg-white/5' ?>">
                     Katalog
                 </a>
-                <a href="<?= base_url('karya') ?>" class="px-3 py-2 rounded-lg transition-colors <?= str_starts_with($pathSekarang, '/karya') ? 'bg-white/10 text-white' : 'text-stone-400 hover:text-white hover:bg-white/5' ?>">
+                <a href="<?= base_url('karya') ?>" data-awalan-rute="/karya" class="px-3 py-2 rounded-lg transition-colors <?= str_starts_with($pathSekarang, '/karya') ? 'bg-white/10 text-white' : 'text-stone-400 hover:text-white hover:bg-white/5' ?>">
                     Film &amp; Anime
                 </a>
-                <a href="<?= base_url('artis') ?>" class="px-3 py-2 rounded-lg transition-colors <?= str_starts_with($pathSekarang, '/artis') ? 'bg-white/10 text-white' : 'text-stone-400 hover:text-white hover:bg-white/5' ?>">
+                <a href="<?= base_url('artis') ?>" data-awalan-rute="/artis" class="px-3 py-2 rounded-lg transition-colors <?= str_starts_with($pathSekarang, '/artis') ? 'bg-white/10 text-white' : 'text-stone-400 hover:text-white hover:bg-white/5' ?>">
                     Artis
                 </a>
-                <a href="<?= base_url('mitra') ?>" class="px-3 py-2 rounded-lg transition-colors <?= str_starts_with($pathSekarang, '/mitra') ? 'bg-white/10 text-[#FBBF24]' : 'text-stone-400 hover:text-white hover:bg-white/5' ?>">
+                <a href="<?= base_url('mitra') ?>" data-awalan-rute="/mitra" class="px-3 py-2 rounded-lg transition-colors <?= str_starts_with($pathSekarang, '/mitra') ? 'bg-white/10 text-[#FBBF24]' : 'text-stone-400 hover:text-white hover:bg-white/5' ?>">
                     Mitra
                 </a>
             </nav>
         </div>
 
         <!-- Pencarian Global -->
-        <form method="get" action="<?= base_url('/') ?>" class="flex-1 max-w-md relative min-w-0">
+        <form id="form-cari-global" method="get" action="<?= base_url('/') ?>" class="flex-1 max-w-md relative min-w-0">
             <span class="absolute inset-y-0 left-3.5 flex items-center text-stone-400 pointer-events-none">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             </span>
             <input
+                id="input-cari-global"
                 type="search"
                 name="q"
                 value="<?= esc($kataCariAtas) ?>"
@@ -106,16 +110,16 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                     </span>
                     <span class="hidden sm:inline max-w-[110px] truncate"><?= esc($penggunaLogin['username'] ?? 'Profil') ?></span>
                 </a>
-                <form method="post" action="<?= base_url('keluar') ?>" class="inline">
+                <form method="post" action="<?= base_url('keluar') ?>" class="inline" data-tanpa-pjax="true">
                     <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-400 hover:text-white hover:bg-white/10 transition-colors">
                         Keluar
                     </button>
                 </form>
             <?php else: ?>
-                <a href="<?= base_url('daftar?kembali=' . urlencode($urlKembali)) ?>" class="hidden sm:inline-block px-3.5 py-1.5 rounded-xl border border-white/15 text-xs font-semibold text-stone-200 hover:border-white/40 hover:text-white transition-colors">
+                <a href="<?= base_url('daftar?kembali=' . urlencode($urlKembali)) ?>" data-tautan-auth="daftar" class="hidden sm:inline-block px-3.5 py-1.5 rounded-xl border border-white/15 text-xs font-semibold text-stone-200 hover:border-white/40 hover:text-white transition-colors">
                     Daftar
                 </a>
-                <a href="<?= base_url('masuk?kembali=' . urlencode($urlKembali)) ?>" class="px-4 py-1.5 rounded-xl bg-[#F59E0B] text-[#0B0B0D] text-xs font-bold hover:bg-[#FBBF24] transition-colors">
+                <a href="<?= base_url('masuk?kembali=' . urlencode($urlKembali)) ?>" data-tautan-auth="masuk" class="px-4 py-1.5 rounded-xl bg-[#F59E0B] text-[#0B0B0D] text-xs font-bold hover:bg-[#FBBF24] transition-colors">
                     Masuk
                 </a>
             <?php endif; ?>
@@ -125,7 +129,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
     <!-- WORKSPACE UTAMA (SIDEBAR KURASI KIRI + KANVAS UTAMA) -->
     <div class="flex-1 flex md:min-h-0">
         <!-- Left Curation Rail (Desktop xl) -->
-        <aside class="hidden xl:flex xl:w-60 shrink-0 flex-col justify-between border-r border-white/[0.08] bg-[#0B0B0D] p-4 overflow-y-auto gulir-cinema">
+        <aside id="sidebar-kiri-belakanglayar" class="hidden xl:flex xl:w-60 shrink-0 flex-col justify-between border-r border-white/[0.08] bg-[#0B0B0D] p-4 overflow-y-auto gulir-cinema">
             <div class="space-y-6">
                 <!-- Seksi Pustaka Suara -->
                 <div>
@@ -162,7 +166,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                             <span>Bioskop Film</span>
                             <span class="w-2 h-2 rounded-full bg-[#E05A33]"></span>
                         </a>
-                        <a href="<?= base_url('mitra') ?>" class="flex items-center justify-between px-2.5 py-2 rounded-lg <?= str_starts_with($pathSekarang, '/mitra') ? 'bg-white/10 text-[#FBBF24]' : 'text-stone-300 hover:text-white hover:bg-white/5' ?> transition-colors">
+                        <a href="<?= base_url('mitra') ?>" data-awalan-rute="/mitra" class="flex items-center justify-between px-2.5 py-2 rounded-lg <?= str_starts_with($pathSekarang, '/mitra') ? 'bg-white/10 text-[#FBBF24]' : 'text-stone-300 hover:text-white hover:bg-white/5' ?> transition-colors">
                             <span>Uji Lookup Mitra</span>
                             <span class="text-[11px] text-[#FBBF24]">&rarr;</span>
                         </a>
@@ -179,7 +183,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 <?php else: ?>
                     <p class="font-bold text-white">Mode Pengunjung</p>
                     <p class="mt-1 text-stone-400 leading-relaxed">Katalog &amp; adegan terbuka bebas. Masuk akun untuk memutar audio soundtrack.</p>
-                    <a href="<?= base_url('masuk?kembali=' . urlencode($urlKembali)) ?>" class="mt-3 inline-block px-3.5 py-1.5 rounded-lg bg-[#F59E0B] text-[#0B0B0D] font-bold hover:bg-[#FBBF24] transition-colors">
+                    <a href="<?= base_url('masuk?kembali=' . urlencode($urlKembali)) ?>" data-tautan-auth="masuk" class="mt-3 inline-block px-3.5 py-1.5 rounded-lg bg-[#F59E0B] text-[#0B0B0D] font-bold hover:bg-[#FBBF24] transition-colors">
                         Masuk Akun
                     </a>
                 <?php endif; ?>
@@ -187,7 +191,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
         </aside>
 
         <!-- Kanvas Utama -->
-        <main class="flex-1 bg-[#131317] md:overflow-y-auto gulir-cinema min-w-0 pb-40 md:pb-8">
+        <main id="kanvas-utama-belakanglayar" data-status-login="<?= $sudahLogin ? '1' : '0' ?>" class="flex-1 bg-[#131317] md:overflow-y-auto gulir-cinema min-w-0 pb-40 md:pb-8">
             <?php if ($pesanSukses || $pesanError): ?>
                 <div class="px-4 sm:px-6 lg:px-8 pt-4">
                     <?php if ($pesanSukses): ?>
@@ -246,9 +250,12 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 <a id="pemutar-judul" href="<?= base_url('/') ?>" class="text-xs sm:text-sm font-semibold text-white hover:text-[#FBBF24] block truncate">
                     Pilih soundtrack untuk diputar
                 </a>
-                <p id="pemutar-karya" class="text-[11px] sm:text-xs text-stone-400 truncate">
-                    <?= $sudahLogin ? 'Tekan Putar pada trek dengan label Audio' : 'Masuk akun untuk memutar audio' ?>
-                </p>
+                <div class="flex items-center gap-2 min-w-0 mt-0.5">
+                    <p id="pemutar-karya" class="text-[11px] sm:text-xs text-stone-400 truncate">
+                        <?= $sudahLogin ? 'Tekan Putar pada trek dengan label Audio' : 'Masuk akun untuk memutar audio' ?>
+                    </p>
+                    <span id="lencana-sumber-audio" class="hidden shrink-0 px-1.5 py-0.5 rounded bg-[#F59E0B]/15 text-[10px] font-semibold text-[#FBBF24] tabular-nums"></span>
+                </div>
             </div>
         </div>
 
@@ -305,24 +312,24 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
     </section>
 
     <!-- NAVIGASI BAWAH MOBILE -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 h-14 bg-[#0B0B0D]/95 border-t border-white/10 flex items-center justify-around text-[10px] font-semibold z-40" aria-label="Navigasi mobile">
-        <a href="<?= base_url('/') ?>" class="flex flex-col items-center gap-1 <?= $pathSekarang === '/' ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
+    <nav id="nav-bawah-mobile" class="md:hidden fixed bottom-0 inset-x-0 h-14 bg-[#0B0B0D]/95 border-t border-white/10 flex items-center justify-around text-[10px] font-semibold z-40" aria-label="Navigasi mobile">
+        <a href="<?= base_url('/') ?>" data-awalan-rute="/" class="flex flex-col items-center gap-1 <?= $pathSekarang === '/' ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
             <span>Katalog</span>
         </a>
-        <a href="<?= base_url('karya') ?>" class="flex flex-col items-center gap-1 <?= str_starts_with($pathSekarang, '/karya') ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
+        <a href="<?= base_url('karya') ?>" data-awalan-rute="/karya" class="flex flex-col items-center gap-1 <?= str_starts_with($pathSekarang, '/karya') ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 12h18"/></svg>
             <span>Film &amp; Anime</span>
         </a>
-        <a href="<?= base_url('artis') ?>" class="flex flex-col items-center gap-1 <?= str_starts_with($pathSekarang, '/artis') ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
+        <a href="<?= base_url('artis') ?>" data-awalan-rute="/artis" class="flex flex-col items-center gap-1 <?= str_starts_with($pathSekarang, '/artis') ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="9" cy="7" r="4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/></svg>
             <span>Artis</span>
         </a>
-        <a href="<?= base_url('mitra') ?>" class="flex flex-col items-center gap-1 <?= str_starts_with($pathSekarang, '/mitra') ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
+        <a href="<?= base_url('mitra') ?>" data-awalan-rute="/mitra" class="flex flex-col items-center gap-1 <?= str_starts_with($pathSekarang, '/mitra') ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             <span>Mitra</span>
         </a>
-        <a href="<?= base_url($sudahLogin ? 'profil' : 'masuk') ?>" class="flex flex-col items-center gap-1 <?= str_starts_with($pathSekarang, '/profil') || str_starts_with($pathSekarang, '/masuk') ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
+        <a href="<?= base_url($sudahLogin ? 'profil' : 'masuk') ?>" data-awalan-rute="<?= $sudahLogin ? '/profil' : '/masuk' ?>" class="flex flex-col items-center gap-1 <?= str_starts_with($pathSekarang, '/profil') || str_starts_with($pathSekarang, '/masuk') ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/></svg>
             <span><?= $sudahLogin ? 'Profil' : 'Masuk' ?></span>
         </a>
@@ -356,10 +363,10 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             </p>
 
             <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <a id="tautan-modal-masuk" href="<?= base_url('masuk?kembali=' . urlencode($urlKembali)) ?>" class="flex-1 text-center px-5 py-2.5 rounded-xl bg-[#F59E0B] text-[#0B0B0D] text-sm font-bold hover:bg-[#FBBF24] transition-colors">
+                <a id="tautan-modal-masuk" data-tautan-auth="masuk" href="<?= base_url('masuk?kembali=' . urlencode($urlKembali)) ?>" class="flex-1 text-center px-5 py-2.5 rounded-xl bg-[#F59E0B] text-[#0B0B0D] text-sm font-bold hover:bg-[#FBBF24] transition-colors">
                     Masuk ke Akun
                 </a>
-                <a id="tautan-modal-daftar" href="<?= base_url('daftar?kembali=' . urlencode($urlKembali)) ?>" class="flex-1 text-center px-5 py-2.5 rounded-xl border border-white/25 text-white text-sm font-semibold hover:border-white transition-colors">
+                <a id="tautan-modal-daftar" data-tautan-auth="daftar" href="<?= base_url('daftar?kembali=' . urlencode($urlKembali)) ?>" class="flex-1 text-center px-5 py-2.5 rounded-xl border border-white/25 text-white text-sm font-semibold hover:border-white transition-colors">
                     Daftar Gratis
                 </a>
             </div>
@@ -367,6 +374,18 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
     </div>
 
     <script>
+        // Utilitas global toggle tampilkan sandi untuk halaman Masuk & Daftar (aman untuk PJAX)
+        window.toggleSandi = function (idInput, tombol) {
+            const input = document.getElementById(idInput);
+            if (!input) {
+                return;
+            }
+            const tersembunyi = input.type === 'password';
+            input.type = tersembunyi ? 'text' : 'password';
+            tombol.textContent = tersembunyi ? 'Tutup' : 'Lihat';
+        };
+        window.toggleSandiDaftar = window.toggleSandi;
+
         (function () {
             const statusSudahLogin  = <?= $sudahLogin ? 'true' : 'false' ?>;
             const urlDasarPutar     = '<?= rtrim(base_url('putar-audio'), '/') ?>';
@@ -379,6 +398,14 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             const pemutarKarya      = document.getElementById('pemutar-karya');
             const pemutarSampul     = document.getElementById('pemutar-sampul');
             const pemutarIkonKosong = document.getElementById('pemutar-ikon-kosong');
+            const lencanaSumberAudio= document.getElementById('lencana-sumber-audio');
+
+            const kanvasUtama       = document.getElementById('kanvas-utama-belakanglayar');
+            const indikatorMuat     = document.getElementById('indikator-muat-halaman');
+            const inputCariGlobal   = document.getElementById('input-cari-global');
+            const navDesktop        = document.getElementById('nav-utama-desktop');
+            const navMobile         = document.getElementById('nav-bawah-mobile');
+            const sidebarKiri       = document.getElementById('sidebar-kiri-belakanglayar');
 
             const tombolPlayPause   = document.getElementById('tombol-play-pause-utama');
             const ikonPlayUtama     = document.getElementById('ikon-play-utama');
@@ -416,6 +443,9 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             let trackIdSedangAktif  = null;
             let modeAcakAktif       = false;
             let modeUlangiAktif     = false;
+            let dataAudioAktif      = { durationMs: 0, isPreviewAudio: false, sourceType: '' };
+            let kontrolerPjax       = null;
+            let mediaSessionTerpasang = false;
 
             const volumeTersimpan   = parseFloat(localStorage.getItem('belakanglayar_volume') || '0.8');
             let volumeTerakhir      = Number.isFinite(volumeTersimpan) ? Math.max(0, Math.min(1, volumeTersimpan)) : 0.8;
@@ -594,6 +624,99 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 return indeksAntreanAktif + 1 < antreanLagu.length ? indeksAntreanAktif + 1 : -1;
             }
 
+            function perbaruiLencanaDurasiAudio() {
+                if (!lencanaSumberAudio || trackIdSedangAktif === null) {
+                    return;
+                }
+
+                const durasiAktualDetik   = Number.isFinite(elemenAudio.duration) ? elemenAudio.duration : 0;
+                const durasiMetadataDetik = dataAudioAktif.durationMs > 0 ? dataAudioAktif.durationMs / 1000 : 0;
+
+                if (durasiAktualDetik <= 0) {
+                    if (dataAudioAktif.isPreviewAudio) {
+                        lencanaSumberAudio.textContent = durasiMetadataDetik > 0
+                            ? 'Pratinjau iTunes · Asli ' + formatMenitDetik(durasiMetadataDetik)
+                            : 'Pratinjau iTunes';
+                        lencanaSumberAudio.className = 'shrink-0 px-1.5 py-0.5 rounded bg-[#F59E0B]/15 text-[10px] font-semibold text-[#FBBF24] tabular-nums';
+                        lencanaSumberAudio.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                // Bandingkan durasi file aktual dengan durasi metadata penuh (player tidak pernah memotong durasi)
+                const adalahPratinjau = dataAudioAktif.isPreviewAudio
+                    || (durasiMetadataDetik > 45 && durasiAktualDetik < durasiMetadataDetik * 0.75);
+
+                const infoStatusDetail = document.getElementById('status-pemutaran-detail');
+                const tombolAktifDetail = infoStatusDetail
+                    ? document.querySelector('.tombol-putar-soundtrack[data-track-id="' + String(trackIdSedangAktif) + '"]')
+                    : null;
+
+                if (adalahPratinjau) {
+                    const teksAsli = durasiMetadataDetik > 0 ? ' / ' + formatMenitDetik(durasiMetadataDetik) : '';
+                    lencanaSumberAudio.textContent = 'Pratinjau ' + formatMenitDetik(durasiAktualDetik) + teksAsli;
+                    lencanaSumberAudio.title = 'Berkas audio dari CDN iTunes berdurasi pratinjau ' + formatMenitDetik(durasiAktualDetik) + '. Pemutar otomatis memutar penuh jika sumber URL diganti audio berdurasi lengkap.';
+                    lencanaSumberAudio.className = 'shrink-0 px-1.5 py-0.5 rounded bg-[#F59E0B]/15 text-[10px] font-semibold text-[#FBBF24] tabular-nums';
+                    lencanaSumberAudio.classList.remove('hidden');
+
+                    if (infoStatusDetail && tombolAktifDetail) {
+                        infoStatusDetail.textContent = 'Sedang diputar (' + formatMenitDetik(durasiAktualDetik) + ' pratinjau iTunes dari durasi penuh ' + (durasiMetadataDetik > 0 ? formatMenitDetik(durasiMetadataDetik) : '-') + ') — tercatat ke riwayat putar akun Anda.';
+                    }
+                } else {
+                    lencanaSumberAudio.textContent = 'Audio Penuh';
+                    lencanaSumberAudio.title = 'Memutar berkas audio penuh sesuai durasi aslinya.';
+                    lencanaSumberAudio.className = 'shrink-0 px-1.5 py-0.5 rounded bg-[#2DD4BF]/15 text-[10px] font-semibold text-[#2DD4BF] tabular-nums';
+                    lencanaSumberAudio.classList.remove('hidden');
+
+                    if (infoStatusDetail && tombolAktifDetail) {
+                        infoStatusDetail.textContent = 'Sedang memutar audio penuh (' + formatMenitDetik(durasiAktualDetik) + ') — tercatat ke riwayat putar akun Anda.';
+                    }
+                }
+            }
+
+            function perbaruiMediaSession(item, judulFinal) {
+                if (!('mediaSession' in navigator)) {
+                    return;
+                }
+
+                try {
+                    const daftarArtwork = item.sampul ? [{ src: item.sampul }] : [];
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title: judulFinal || item.judul || 'BelakangLayar',
+                        artist: 'BelakangLayar',
+                        album: item.karya || 'Soundtrack Film & Anime',
+                        artwork: daftarArtwork,
+                    });
+
+                    if (!mediaSessionTerpasang) {
+                        mediaSessionTerpasang = true;
+                        navigator.mediaSession.setActionHandler('play', function () {
+                            if (elemenAudio.src) {
+                                elemenAudio.play();
+                            }
+                        });
+                        navigator.mediaSession.setActionHandler('pause', function () {
+                            elemenAudio.pause();
+                        });
+                        navigator.mediaSession.setActionHandler('previoustrack', function () {
+                            if (indeksAntreanAktif > 0) {
+                                indeksAntreanAktif -= 1;
+                                putarItemSoundtrack(antreanLagu[indeksAntreanAktif]);
+                            }
+                        });
+                        navigator.mediaSession.setActionHandler('nexttrack', function () {
+                            const selanjutnya = pilihIndeksBerikutnya();
+                            if (selanjutnya >= 0) {
+                                indeksAntreanAktif = selanjutnya;
+                                putarItemSoundtrack(antreanLagu[indeksAntreanAktif]);
+                            }
+                        });
+                    }
+                } catch (err) {
+                    // Abaikan jika browser tidak mendukung metadata MediaSession tertentu
+                }
+            }
+
             async function putarItemSoundtrack(item) {
                 if (!statusSudahLogin) {
                     bukaModalWajibLogin(item.judul, item.sampul);
@@ -617,7 +740,14 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                     }
 
                     trackIdSedangAktif      = item.trackId;
-                    pemutarJudul.textContent = hasil.data.track_title || item.judul;
+                    dataAudioAktif = {
+                        durationMs: Number(hasil.data.duration_ms || 0),
+                        isPreviewAudio: Boolean(hasil.data.is_preview_audio),
+                        sourceType: hasil.data.audio_source_type || '',
+                    };
+
+                    const judulFinal         = hasil.data.track_title || item.judul;
+                    pemutarJudul.textContent = judulFinal;
                     pemutarJudul.href        = urlDasarDetail + '/' + encodeURIComponent(hasil.data.slug || item.slug);
                     pemutarKarya.textContent = item.karya || 'Soundtrack';
 
@@ -634,15 +764,13 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                     sliderProgres.disabled   = false;
                     perbaruiTombolAntrean();
                     renderDaftarAntrean();
+                    perbaruiLencanaDurasiAudio();
+                    perbaruiMediaSession(item, judulFinal);
 
                     elemenAudio.src = hasil.data.audio_url;
                     await elemenAudio.play();
                     sinkronkanIkonPlayPause(true);
-
-                    const infoStatusDetail = document.getElementById('status-pemutaran-detail');
-                    if (infoStatusDetail) {
-                        infoStatusDetail.textContent = 'Sedang diputar — tercatat ke riwayat putar akun Anda.';
-                    }
+                    perbaruiLencanaDurasiAudio();
                 } catch (err) {
                     window.tampilkanToast('Gagal memutar audio. Periksa koneksi server API.', 'error');
                 }
@@ -693,7 +821,11 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
 
             if (tombolBukaAntrean && panelAntrean) {
                 tombolBukaAntrean.addEventListener('click', function () {
-                    susunAntreanDariHalaman();
+                    if (antreanLagu.length === 0) {
+                        susunAntreanDariHalaman();
+                    } else {
+                        renderDaftarAntrean();
+                    }
                     const sedangTertutup = panelAntrean.classList.contains('hidden');
                     panelAntrean.classList.toggle('hidden', !sedangTertutup);
                     panelAntrean.classList.toggle('flex', sedangTertutup);
@@ -717,6 +849,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
 
             elemenAudio.addEventListener('loadedmetadata', function () {
                 teksWaktuTotal.textContent = formatMenitDetik(elemenAudio.duration);
+                perbaruiLencanaDurasiAudio();
             });
 
             elemenAudio.addEventListener('timeupdate', function () {
@@ -802,8 +935,17 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 }
             });
 
-            // Aksi tombol Salin Tautan di halaman detail
+            // Aksi delegasi global (aman untuk konten yang dimuat via PJAX)
             document.addEventListener('click', function (e) {
+                const tombolToggleFilter = e.target.closest('#tombol-toggle-filter-lanjut');
+                if (tombolToggleFilter) {
+                    const panelFilter = document.getElementById('panel-filter-lanjut');
+                    if (panelFilter) {
+                        panelFilter.classList.toggle('hidden');
+                    }
+                    return;
+                }
+
                 const tombolSalin = e.target.closest('.tombol-salin-tautan');
                 if (tombolSalin) {
                     const urlSalin = tombolSalin.getAttribute('data-url') || window.location.href;
@@ -818,28 +960,260 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 }
 
                 const tombolPutar = e.target.closest('.tombol-putar-soundtrack');
-                if (!tombolPutar) {
+                if (tombolPutar) {
+                    e.preventDefault();
+                    susunAntreanDariHalaman();
+
+                    const idDipilih = tombolPutar.getAttribute('data-track-id');
+                    indeksAntreanAktif = antreanLagu.findIndex(function (item) {
+                        return item.trackId === idDipilih;
+                    });
+
+                    const itemAktif = indeksAntreanAktif >= 0
+                        ? antreanLagu[indeksAntreanAktif]
+                        : {
+                            trackId: idDipilih,
+                            slug: tombolPutar.getAttribute('data-track-slug') || idDipilih,
+                            judul: tombolPutar.getAttribute('data-track-title') || 'Soundtrack',
+                            karya: tombolPutar.getAttribute('data-media-title') || '',
+                            sampul: tombolPutar.getAttribute('data-cover-url') || '',
+                        };
+
+                    putarItemSoundtrack(itemAktif);
                     return;
                 }
+
+                // PJAX Soft Navigation untuk tautan internal agar musik tetap berjalan saat pindah halaman
+                if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+                    return;
+                }
+
+                const tautan = e.target.closest('a[href]');
+                if (!tautan || !apakahBolehPjax(tautan)) {
+                    return;
+                }
+
                 e.preventDefault();
-                susunAntreanDariHalaman();
+                if (tautan.href === window.location.href) {
+                    if (kanvasUtama) {
+                        kanvasUtama.scrollTop = 0;
+                    }
+                    return;
+                }
 
-                const idDipilih = tombolPutar.getAttribute('data-track-id');
-                indeksAntreanAktif = antreanLagu.findIndex(function (item) {
-                    return item.trackId === idDipilih;
-                });
+                navigasiHalus(tautan.href, true);
+            });
 
-                const itemAktif = indeksAntreanAktif >= 0
-                    ? antreanLagu[indeksAntreanAktif]
-                    : {
-                        trackId: idDipilih,
-                        slug: tombolPutar.getAttribute('data-track-slug') || idDipilih,
-                        judul: tombolPutar.getAttribute('data-track-title') || 'Soundtrack',
-                        karya: tombolPutar.getAttribute('data-media-title') || '',
-                        sampul: tombolPutar.getAttribute('data-cover-url') || '',
-                    };
+            // PJAX untuk form pencarian & filter GET agar audio tetap bermain
+            document.addEventListener('submit', function (e) {
+                const formulir = e.target.closest('form');
+                if (!formulir || formulir.method.toLowerCase() !== 'get' || formulir.hasAttribute('data-tanpa-pjax')) {
+                    return;
+                }
 
-                putarItemSoundtrack(itemAktif);
+                try {
+                    const urlAksi = new URL(formulir.getAttribute('action') || window.location.href, window.location.href);
+                    if (urlAksi.origin !== window.location.origin) {
+                        return;
+                    }
+
+                    e.preventDefault();
+                    const parameter = new URLSearchParams(new FormData(formulir));
+                    urlAksi.search = parameter.toString();
+                    navigasiHalus(urlAksi.toString(), true);
+                } catch (err) {
+                    // Biarkan submit normal jika URL tidak valid
+                }
+            });
+
+            function apakahBolehPjax(tautan) {
+                if (tautan.hasAttribute('download') || tautan.hasAttribute('data-tanpa-pjax')) {
+                    return false;
+                }
+                const targetTab = (tautan.getAttribute('target') || '').trim().toLowerCase();
+                if (targetTab !== '' && targetTab !== '_self') {
+                    return false;
+                }
+
+                let urlTujuan;
+                try {
+                    urlTujuan = new URL(tautan.href, window.location.href);
+                } catch (err) {
+                    return false;
+                }
+
+                if (urlTujuan.origin !== window.location.origin) {
+                    return false;
+                }
+                if (urlTujuan.pathname === window.location.pathname && urlTujuan.search === window.location.search && urlTujuan.hash !== '') {
+                    return false;
+                }
+                if (urlTujuan.pathname.indexOf('/putar-audio/') !== -1 || urlTujuan.pathname.endsWith('/keluar')) {
+                    return false;
+                }
+
+                return true;
+            }
+
+            function perbaruiStatusNavigasiDanAuth(urlObj) {
+                const pathTujuan = urlObj.pathname;
+                const penuhTujuan = urlObj.pathname + urlObj.search;
+
+                if (navDesktop) {
+                    navDesktop.querySelectorAll('a[data-awalan-rute]').forEach(function (tautan) {
+                        const awalan = tautan.getAttribute('data-awalan-rute');
+                        const aktif = awalan === '/'
+                            ? (pathTujuan === '/' || pathTujuan === '')
+                            : pathTujuan.startsWith(awalan);
+
+                        tautan.classList.remove('bg-white/10', 'text-white', 'text-[#FBBF24]', 'text-stone-400', 'hover:text-white', 'hover:bg-white/5');
+                        if (aktif) {
+                            tautan.classList.add('bg-white/10', awalan === '/mitra' ? 'text-[#FBBF24]' : 'text-white');
+                        } else {
+                            tautan.classList.add('text-stone-400', 'hover:text-white', 'hover:bg-white/5');
+                        }
+                    });
+                }
+
+                if (navMobile) {
+                    navMobile.querySelectorAll('a[data-awalan-rute]').forEach(function (tautan) {
+                        const awalan = tautan.getAttribute('data-awalan-rute');
+                        const aktif = awalan === '/'
+                            ? (pathTujuan === '/' || pathTujuan === '')
+                            : (awalan === '/masuk'
+                                ? (pathTujuan.startsWith('/masuk') || pathTujuan.startsWith('/daftar'))
+                                : pathTujuan.startsWith(awalan));
+
+                        tautan.classList.toggle('text-[#FBBF24]', aktif);
+                        tautan.classList.toggle('text-stone-400', !aktif);
+                    });
+                }
+
+                if (sidebarKiri) {
+                    sidebarKiri.querySelectorAll('a[href]').forEach(function (tautan) {
+                        try {
+                            const urlItem = new URL(tautan.href, window.location.href);
+                            const awalan = tautan.getAttribute('data-awalan-rute');
+                            const aktif = awalan === '/mitra'
+                                ? pathTujuan.startsWith('/mitra')
+                                : ((urlItem.pathname + urlItem.search) === penuhTujuan && urlItem.search !== '');
+
+                            if (tautan.hasAttribute('data-tautan-auth')) {
+                                return;
+                            }
+                            if (tautan.classList.contains('inline-block')) {
+                                return;
+                            }
+
+                            tautan.classList.remove('bg-white/10', 'text-[#FBBF24]', 'text-stone-300', 'hover:text-white', 'hover:bg-white/5');
+                            if (aktif) {
+                                tautan.classList.add('bg-white/10', 'text-[#FBBF24]');
+                            } else {
+                                tautan.classList.add('text-stone-300', 'hover:text-white', 'hover:bg-white/5');
+                            }
+                        } catch (err) {
+                            // Abaikan tautan tidak valid
+                        }
+                    });
+                }
+
+                // Sinkronkan input pencarian atas dan parameter kembali pada tautan Masuk/Daftar
+                if (inputCariGlobal) {
+                    inputCariGlobal.value = pathTujuan === '/' ? (urlObj.searchParams.get('q') || '') : '';
+                }
+
+                const nilaiKembali = pathTujuan + urlObj.search;
+                if (!pathTujuan.startsWith('/masuk') && !pathTujuan.startsWith('/daftar')) {
+                    document.querySelectorAll('[data-tautan-auth]').forEach(function (tautanAuth) {
+                        const jenis = tautanAuth.getAttribute('data-tautan-auth');
+                        const dasar = jenis === 'daftar' ? urlDasarDaftar : urlDasarMasuk;
+                        tautanAuth.href = dasar + '?kembali=' + encodeURIComponent(nilaiKembali);
+                    });
+                }
+            }
+
+            async function navigasiHalus(urlTujuan, dorongHistori) {
+                if (!kanvasUtama) {
+                    window.location.href = urlTujuan;
+                    return;
+                }
+
+                if (kontrolerPjax) {
+                    kontrolerPjax.abort();
+                }
+                kontrolerPjax = new AbortController();
+
+                if (indikatorMuat) {
+                    indikatorMuat.classList.remove('hidden');
+                }
+
+                try {
+                    const respons = await fetch(urlTujuan, {
+                        credentials: 'same-origin',
+                        signal: kontrolerPjax.signal,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'text/html',
+                        },
+                    });
+
+                    const tipeKonten = respons.headers.get('content-type') || '';
+                    if (!tipeKonten.includes('text/html')) {
+                        window.location.href = urlTujuan;
+                        return;
+                    }
+
+                    const teksHtml    = await respons.text();
+                    const parser      = new DOMParser();
+                    const dokumenBaru = parser.parseFromString(teksHtml, 'text/html');
+                    const kanvasBaru  = dokumenBaru.getElementById('kanvas-utama-belakanglayar');
+
+                    if (!kanvasBaru) {
+                        window.location.href = urlTujuan;
+                        return;
+                    }
+
+                    // Jika status login berubah di server (misalnya sesi berakhir), lakukan reload penuh
+                    const statusLoginBaru = kanvasBaru.getAttribute('data-status-login');
+                    if (statusLoginBaru !== null && statusLoginBaru !== (statusSudahLogin ? '1' : '0')) {
+                        window.location.href = respons.url || urlTujuan;
+                        return;
+                    }
+
+                    const urlFinalString = respons.url || urlTujuan;
+                    kanvasUtama.innerHTML = kanvasBaru.innerHTML;
+                    document.title        = dokumenBaru.title || document.title;
+
+                    if (dorongHistori && window.location.href !== urlFinalString) {
+                        window.history.pushState({ urlPjax: urlFinalString }, '', urlFinalString);
+                    }
+
+                    kanvasUtama.scrollTop = 0;
+                    window.scrollTo(0, 0);
+
+                    perbaruiStatusNavigasiDanAuth(new URL(urlFinalString, window.location.href));
+
+                    // Jika belum ada musik berjalan, perbarui antrean dari halaman baru; jika musik sedang main, jaga antrean tetap utuh
+                    if (trackIdSedangAktif === null) {
+                        susunAntreanDariHalaman();
+                    }
+
+                    perbaruiSorotanBarisAktif(!elemenAudio.paused && elemenAudio.src !== '');
+                    perbaruiLencanaDurasiAudio();
+                } catch (err) {
+                    if (err && err.name === 'AbortError') {
+                        return;
+                    }
+                    window.location.href = urlTujuan;
+                } finally {
+                    if (indikatorMuat) {
+                        indikatorMuat.classList.add('hidden');
+                    }
+                }
+            }
+
+            window.addEventListener('popstate', function () {
+                navigasiHalus(window.location.href, false);
             });
 
             // Inisialisasi jumlah antrean awal dari halaman aktif
