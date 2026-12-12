@@ -7,6 +7,7 @@ $sudahLogin    = ! empty($sesiAktif->get('access_token'));
 $halamanAktif  = (int) ($pagination['page'] ?? 1);
 $totalHalaman  = max(1, (int) ($pagination['total_pages'] ?? 1));
 $totalData     = (int) ($pagination['total'] ?? 0);
+$nomorAwal     = (($halamanAktif - 1) * (int) ($pagination['limit'] ?? 18)) + 1;
 
 $daftarKategori = [
     ''               => 'Semua Kategori',
@@ -19,299 +20,306 @@ $daftarKategori = [
     'OST_TRACK'      => 'Trek OST',
     'OST_ALBUM'      => 'Album OST',
 ];
+
+$pillCepat = [
+    ['label' => 'Semua',      'url' => base_url('/'),                           'aktif' => ! $sedangMemfilter],
+    ['label' => 'Anime',      'url' => base_url('/?media_type=ANIME'),          'aktif' => ($filterAktif['media_type'] ?? '') === 'ANIME'],
+    ['label' => 'Film',       'url' => base_url('/?media_type=FILM'),           'aktif' => ($filterAktif['media_type'] ?? '') === 'FILM'],
+    ['label' => 'BGM',        'url' => base_url('/?usage_type=BGM'),            'aktif' => ($filterAktif['usage_type'] ?? '') === 'BGM'],
+    ['label' => 'Opening',    'url' => base_url('/?usage_type=OPENING'),        'aktif' => ($filterAktif['usage_type'] ?? '') === 'OPENING'],
+    ['label' => 'Ending',     'url' => base_url('/?usage_type=ENDING'),         'aktif' => ($filterAktif['usage_type'] ?? '') === 'ENDING'],
+    ['label' => 'Siap Putar', 'url' => base_url('/?has_audio=true'),            'aktif' => ($filterAktif['has_audio'] ?? '') === 'true'],
+    ['label' => 'ANITRACK',   'url' => base_url('/?partner_source=ANITRACK'),   'aktif' => ($filterAktif['partner_source'] ?? '') === 'ANITRACK'],
+    ['label' => 'BIOSKOP',    'url' => base_url('/?partner_source=BIOSKOP'),    'aktif' => ($filterAktif['partner_source'] ?? '') === 'BIOSKOP'],
+];
 ?>
 
-<!-- Hero Editorial & Bilah Pencarian Interaktif -->
-<section class="border-b border-stone-200/80 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div class="lg:col-span-7">
-                <p class="text-xs font-semibold uppercase tracking-widest text-[#C2410C]">Database Musik Layar &amp; Animasi</p>
-                <h1 class="mt-2 font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.1] text-stone-900">
-                    Telusuri Soundtrack Film, Anime &amp; Kredit Komposer
-                </h1>
-                <p class="mt-3 text-base text-stone-600 max-w-2xl leading-relaxed">
-                    Jelajahi katalog soundtrack terintegrasi dari arsip <span class="font-medium text-stone-800">ANITRACK</span> dan <span class="font-medium text-stone-800">BIOSKOP</span> lengkap dengan profil artis, kategori musik latar (BGM), dan linimasa kemunculan adegan.
-                </p>
+<!-- Ambient Gradient Header & Bar Pill Kategori -->
+<div class="bg-gradient-to-b from-[#1F4B35]/55 via-[#162820]/30 to-[#121212] px-4 sm:px-6 pt-5 pb-4">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 gulir-gelap">
+            <?php foreach ($pillCepat as $pill): ?>
+                <a href="<?= $pill['url'] ?>" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors <?= $pill['aktif'] ? 'bg-white text-black' : 'bg-white/10 text-white hover:bg-white/20' ?>">
+                    <?= esc($pill['label']) ?>
+                </a>
+            <?php endforeach; ?>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+            <button type="button" id="tombol-toggle-filter-lanjut" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                <span>Filter Lanjutan</span>
+            </button>
+            <span class="text-xs text-[#B3B3B3] tabular-nums"><?= number_format($totalData, 0, ',', '.') ?> trek</span>
+        </div>
+    </div>
+
+    <!-- Panel Filter Lanjutan -->
+    <form id="panel-filter-lanjut" method="get" action="<?= base_url('/') ?>" class="<?= $sedangMemfilter ? '' : 'hidden' ?> mt-4 rounded-xl border border-white/10 bg-[#181818]/90 p-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+            <div class="lg:col-span-4">
+                <label for="filter-q" class="block text-[11px] font-semibold text-[#B3B3B3] mb-1">Kata Kunci</label>
+                <input id="filter-q" type="text" name="q" value="<?= esc($filterAktif['q'] ?? '') ?>" placeholder="Judul lagu, karya, atau artis..." class="w-full rounded-md border border-white/15 bg-[#242424] px-3 py-2 text-xs text-white placeholder:text-[#A7A7A7] focus:outline-none focus:border-white/50">
             </div>
 
-            <div class="lg:col-span-5 flex flex-wrap sm:flex-nowrap gap-4 lg:justify-end">
-                <div class="rounded-xl border border-stone-200/90 bg-[#FAF8F5] px-4 py-3 min-w-[140px]">
-                    <p class="text-xs text-stone-500">Total Hasil</p>
-                    <p class="mt-0.5 text-2xl font-semibold text-stone-900 tabular-nums"><?= number_format($totalData, 0, ',', '.') ?></p>
-                </div>
-                <div class="rounded-xl border border-stone-200/90 bg-[#FAF8F5] px-4 py-3 min-w-[160px]">
-                    <p class="text-xs text-stone-500">Status Pemutar Audio</p>
-                    <p class="mt-1 text-sm font-semibold <?= $sudahLogin ? 'text-[#1B4332]' : 'text-[#C2410C]' ?>">
-                        <?= $sudahLogin ? 'Aktif (Sudah Masuk)' : 'Terkunci (Guest)' ?>
-                    </p>
-                </div>
+            <div class="lg:col-span-2">
+                <label for="filter-media" class="block text-[11px] font-semibold text-[#B3B3B3] mb-1">Tipe Media</label>
+                <select id="filter-media" name="media_type" class="w-full rounded-md border border-white/15 bg-[#242424] px-3 py-2 text-xs text-white focus:outline-none focus:border-white/50">
+                    <option value="">Semua Media</option>
+                    <option value="ANIME" <?= ($filterAktif['media_type'] ?? '') === 'ANIME' ? 'selected' : '' ?>>Anime</option>
+                    <option value="FILM" <?= ($filterAktif['media_type'] ?? '') === 'FILM' ? 'selected' : '' ?>>Film</option>
+                </select>
+            </div>
+
+            <div class="lg:col-span-3">
+                <label for="filter-usage" class="block text-[11px] font-semibold text-[#B3B3B3] mb-1">Kategori Soundtrack</label>
+                <select id="filter-usage" name="usage_type" class="w-full rounded-md border border-white/15 bg-[#242424] px-3 py-2 text-xs text-white focus:outline-none focus:border-white/50">
+                    <?php foreach ($daftarKategori as $kode => $label): ?>
+                        <option value="<?= esc($kode) ?>" <?= ($filterAktif['usage_type'] ?? '') === $kode ? 'selected' : '' ?>><?= esc($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="lg:col-span-2">
+                <label for="filter-partner" class="block text-[11px] font-semibold text-[#B3B3B3] mb-1">Partner</label>
+                <select id="filter-partner" name="partner_source" class="w-full rounded-md border border-white/15 bg-[#242424] px-3 py-2 text-xs text-white focus:outline-none focus:border-white/50">
+                    <option value="">Semua Sumber</option>
+                    <option value="ANITRACK" <?= ($filterAktif['partner_source'] ?? '') === 'ANITRACK' ? 'selected' : '' ?>>ANITRACK</option>
+                    <option value="BIOSKOP" <?= ($filterAktif['partner_source'] ?? '') === 'BIOSKOP' ? 'selected' : '' ?>>BIOSKOP</option>
+                </select>
+            </div>
+
+            <div class="lg:col-span-1 flex items-end">
+                <button type="submit" class="w-full rounded-md bg-[#1DB954] px-3 py-2 text-xs font-bold text-black hover:bg-[#1ED760] transition-colors">
+                    Terapkan
+                </button>
             </div>
         </div>
 
-        <!-- Form Pencarian & Filter Katalog -->
-        <form method="get" action="<?= base_url('/') ?>" class="mt-8 rounded-2xl border border-stone-200 bg-[#FAF8F5] p-4 sm:p-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-                <div class="lg:col-span-4">
-                    <label for="filter-q" class="block text-xs font-medium text-stone-600 mb-1">Judul Lagu, Film, Anime, atau Artis</label>
-                    <input id="filter-q" type="text" name="q" value="<?= esc($filterAktif['q'] ?? '') ?>" placeholder="Cari misal: Guren no Yumiya, Sawano..." class="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#1B4332]">
-                </div>
+        <div class="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <label class="inline-flex items-center gap-2 text-[#E5E5E5] cursor-pointer">
+                <input type="checkbox" name="has_audio" value="true" <?= ($filterAktif['has_audio'] ?? '') === 'true' ? 'checked' : '' ?> class="rounded border-white/30 bg-[#242424] text-[#1DB954] focus:ring-[#1DB954]">
+                <span>Hanya trek dengan audio pratinjau</span>
+            </label>
+            <?php if ($sedangMemfilter): ?>
+                <a href="<?= base_url('/') ?>" class="text-[#1DB954] font-semibold hover:underline">Reset filter</a>
+            <?php endif; ?>
+        </div>
+    </form>
+</div>
 
-                <div class="lg:col-span-2">
-                    <label for="filter-media" class="block text-xs font-medium text-stone-600 mb-1">Tipe Media</label>
-                    <select id="filter-media" name="media_type" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#1B4332]">
-                        <option value="">Semua Media</option>
-                        <option value="ANIME" <?= ($filterAktif['media_type'] ?? '') === 'ANIME' ? 'selected' : '' ?>>Anime</option>
-                        <option value="FILM" <?= ($filterAktif['media_type'] ?? '') === 'FILM' ? 'selected' : '' ?>>Film</option>
-                    </select>
-                </div>
-
-                <div class="lg:col-span-3">
-                    <label for="filter-usage" class="block text-xs font-medium text-stone-600 mb-1">Kategori Soundtrack</label>
-                    <select id="filter-usage" name="usage_type" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#1B4332]">
-                        <?php foreach ($daftarKategori as $kode => $label): ?>
-                            <option value="<?= esc($kode) ?>" <?= ($filterAktif['usage_type'] ?? '') === $kode ? 'selected' : '' ?>><?= esc($label) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-
-                <div class="lg:col-span-2">
-                    <label for="filter-partner" class="block text-xs font-medium text-stone-600 mb-1">Sumber Partner</label>
-                    <select id="filter-partner" name="partner_source" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#1B4332]">
-                        <option value="">Semua Sumber</option>
-                        <option value="ANITRACK" <?= ($filterAktif['partner_source'] ?? '') === 'ANITRACK' ? 'selected' : '' ?>>ANITRACK</option>
-                        <option value="BIOSKOP" <?= ($filterAktif['partner_source'] ?? '') === 'BIOSKOP' ? 'selected' : '' ?>>BIOSKOP</option>
-                    </select>
-                </div>
-
-                <div class="lg:col-span-1 flex items-end">
-                    <button type="submit" class="w-full rounded-lg bg-[#1B4332] px-4 py-2 text-sm font-medium text-white hover:bg-[#122D21] transition-colors">
-                        Cari
-                    </button>
-                </div>
-            </div>
-
-            <div class="mt-3 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-200/80 text-xs">
-                <label class="inline-flex items-center gap-2 text-stone-700 cursor-pointer select-none">
-                    <input type="checkbox" name="has_audio" value="true" <?= ($filterAktif['has_audio'] ?? '') === 'true' ? 'checked' : '' ?> class="rounded border-stone-300 text-[#1B4332] focus:ring-[#1B4332]">
-                    <span>Hanya tampilkan lagu yang memiliki audio pratinjau</span>
-                </label>
-
-                <?php if ($sedangMemfilter): ?>
-                    <a href="<?= base_url('/') ?>" class="font-medium text-[#C2410C] hover:underline">Reset semua filter</a>
-                <?php endif; ?>
-            </div>
-        </form>
-    </div>
-</section>
-
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+<div class="px-4 sm:px-6 space-y-9">
     <?php if (! empty($kesalahanApi)): ?>
-        <div class="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-900">
-            <p class="font-semibold">Koneksi ke Backend API Bermasalah</p>
-            <p class="mt-1"><?= esc($kesalahanApi) ?></p>
+        <div class="rounded-xl border border-[#E87A3E]/50 bg-[#E87A3E]/15 p-4 text-sm text-white">
+            <p class="font-bold">Koneksi ke Backend API Bermasalah</p>
+            <p class="mt-1 text-xs text-[#E5E5E5]"><?= esc($kesalahanApi) ?></p>
         </div>
     <?php endif; ?>
 
-    <!-- Sorotan Bento (Hanya tampil pada halaman utama awal tanpa filter) -->
     <?php if (! $sedangMemfilter && ! empty($sorotanLagu)): ?>
-        <?php
-        $laguUtama   = $sorotanLagu[0];
-        $gambarUtama = $laguUtama['cover_image_url'] ?: ($laguUtama['poster_url'] ?? '');
-        $daftarSisa  = array_slice($sorotanLagu, 1, 4);
-        ?>
-        <section aria-labelledby="judul-sorotan">
+        <!-- SEKSI 1: PILIHAN CEPAT SIAP PUTAR (6 Ubin Kompak ala Spotify Home) -->
+        <section aria-labelledby="judul-pilihan-cepat">
             <div class="flex items-baseline justify-between gap-4 mb-4">
-                <div>
-                    <h2 id="judul-sorotan" class="font-display text-2xl font-semibold text-stone-900">Sorotan Audio Tersedia</h2>
-                    <p class="text-sm text-stone-500">Trek pilihan dengan rekaman audio pratinjau siap putar untuk akun terdaftar.</p>
-                </div>
-                <a href="<?= base_url('/?has_audio=true') ?>" class="text-sm font-medium text-[#1B4332] hover:underline whitespace-nowrap">Lihat semua audio</a>
+                <h1 id="judul-pilihan-cepat" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Pilihan Cepat Siap Putar</h1>
+                <a href="<?= base_url('/?has_audio=true') ?>" class="text-xs font-bold text-[#B3B3B3] hover:text-white hover:underline whitespace-nowrap">Tampilkan semua</a>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- Kartu Unggulan Besar -->
-                <article class="lg:col-span-6 relative rounded-2xl overflow-hidden border border-stone-200/80 bg-stone-900 min-h-[320px] flex flex-col justify-end group">
-                    <?php if ($gambarUtama !== ''): ?>
-                        <img src="<?= esc($gambarUtama) ?>" alt="<?= esc($laguUtama['track_title']) ?>" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105">
-                    <?php endif; ?>
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15"></div>
-
-                    <div class="relative z-10 p-6 text-white">
-                        <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
-                            <span class="px-2.5 py-1 rounded-md bg-[#C2410C] text-white"><?= esc(labelKategoriLagu($laguUtama['usage_type'] ?? '')) ?></span>
-                            <span class="px-2.5 py-1 rounded-md bg-black/50 backdrop-blur-xs border border-white/20"><?= esc($laguUtama['media_type']) ?></span>
-                            <?php if (! empty($laguUtama['partner_source'])): ?>
-                                <span class="px-2.5 py-1 rounded-md bg-black/50 backdrop-blur-xs border border-white/20"><?= esc($laguUtama['partner_source']) ?></span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <?php foreach ($sorotanLagu as $item): ?>
+                    <?php $gambarItem = $item['cover_image_url'] ?: ($item['poster_url'] ?? ''); ?>
+                    <div class="kartu-spotify group relative flex items-center gap-3 rounded-md overflow-hidden bg-white/[0.07] hover:bg-white/[0.16] transition-colors h-16 pr-3">
+                        <a href="<?= base_url('soundtrack/' . esc($item['slug'])) ?>" class="flex items-center gap-3 min-w-0 flex-1 h-full">
+                            <?php if ($gambarItem !== ''): ?>
+                                <img src="<?= esc($gambarItem) ?>" alt="<?= esc($item['track_title']) ?>" class="w-16 h-16 object-cover shrink-0 bg-[#242424]">
+                            <?php else: ?>
+                                <div class="w-16 h-16 bg-[#242424] text-[#B3B3B3] flex items-center justify-center shrink-0 text-xs font-bold">OST</div>
                             <?php endif; ?>
-                        </div>
+                            <div class="min-w-0 pr-10">
+                                <p class="text-xs sm:text-sm font-bold text-white truncate"><?= esc($item['track_title']) ?></p>
+                                <p class="text-[11px] text-[#B3B3B3] truncate"><?= esc($item['media_title']) ?> &middot; <?= esc(labelKategoriLagu($item['usage_type'] ?? '')) ?></p>
+                            </div>
+                        </a>
 
-                        <h3 class="mt-3 font-display text-2xl sm:text-3xl font-semibold leading-tight">
-                            <a href="<?= base_url('soundtrack/' . esc($laguUtama['slug'])) ?>" class="hover:underline">
-                                <?= esc($laguUtama['track_title']) ?>
-                            </a>
-                        </h3>
-                        <p class="mt-1 text-sm text-stone-200">
-                            <?= esc($laguUtama['media_title']) ?><?= ! empty($laguUtama['release_year']) ? ' (' . esc((string) $laguUtama['release_year']) . ')' : '' ?>
-                            <?php if (! empty($laguUtama['artists_credits'])): ?>
-                                &middot; <?= esc($laguUtama['artists_credits']) ?>
-                            <?php endif; ?>
-                        </p>
-
-                        <div class="mt-4 flex flex-wrap items-center gap-3">
-                            <a href="<?= base_url('soundtrack/' . esc($laguUtama['slug'])) ?>" class="px-4 py-2 rounded-lg bg-white text-stone-900 text-sm font-medium hover:bg-stone-100 transition-colors">
-                                Lihat Detail
-                            </a>
-                            <button type="button"
-                                class="tombol-putar-soundtrack inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1B4332] text-white text-sm font-medium hover:bg-[#122D21] transition-colors"
-                                data-track-id="<?= esc((string) $laguUtama['track_id']) ?>"
-                                data-track-title="<?= esc($laguUtama['track_title']) ?>"
-                                data-media-title="<?= esc($laguUtama['media_title']) ?>"
-                                data-cover-url="<?= esc($gambarUtama) ?>">
-                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" /></svg>
-                                <span><?= $sudahLogin ? 'Putar Audio' : 'Putar (Login)' ?></span>
-                            </button>
-                        </div>
+                        <button type="button"
+                            class="tombol-putar-soundtrack tombol-play-melayang absolute right-3 w-10 h-10 rounded-full bg-[#1DB954] hover:bg-[#1ED760] hover:scale-105 text-black shadow-lg flex items-center justify-center shrink-0"
+                            data-track-id="<?= esc((string) $item['track_id']) ?>"
+                            data-track-slug="<?= esc($item['slug']) ?>"
+                            data-track-title="<?= esc($item['track_title']) ?>"
+                            data-media-title="<?= esc($item['media_title']) ?>"
+                            data-cover-url="<?= esc($gambarItem) ?>"
+                            aria-label="Putar <?= esc($item['track_title']) ?>">
+                            <svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                        </button>
                     </div>
-                </article>
-
-                <!-- 4 Kartu Sorotan Sekunder -->
-                <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <?php foreach ($daftarSisa as $item): ?>
-                        <?php $gambarItem = $item['cover_image_url'] ?: ($item['poster_url'] ?? ''); ?>
-                        <article class="rounded-2xl border border-stone-200/80 bg-white p-4 flex flex-col justify-between h-full hover:border-stone-300 transition-colors">
-                            <div class="flex items-start gap-3.5">
-                                <?php if ($gambarItem !== ''): ?>
-                                    <img src="<?= esc($gambarItem) ?>" alt="<?= esc($item['track_title']) ?>" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-stone-100">
-                                <?php else: ?>
-                                    <div class="w-16 h-16 rounded-xl bg-stone-200 text-stone-500 flex items-center justify-center shrink-0 font-display font-semibold">OST</div>
-                                <?php endif; ?>
-                                <div class="min-w-0">
-                                    <span class="inline-block text-[11px] font-semibold uppercase tracking-wide text-[#C2410C]">
-                                        <?= esc(labelKategoriLagu($item['usage_type'] ?? '')) ?>
-                                    </span>
-                                    <h3 class="mt-0.5 text-sm font-semibold text-stone-900 line-clamp-2">
-                                        <a href="<?= base_url('soundtrack/' . esc($item['slug'])) ?>" class="hover:text-[#1B4332] hover:underline">
-                                            <?= esc($item['track_title']) ?>
-                                        </a>
-                                    </h3>
-                                    <p class="mt-1 text-xs text-stone-500 truncate"><?= esc($item['media_title']) ?></p>
-                                </div>
-                            </div>
-
-                            <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2 text-xs">
-                                <span class="text-stone-500 tabular-nums"><?= esc(formatDurasiMs($item['duration_ms'] ?? null)) ?></span>
-                                <button type="button"
-                                    class="tombol-putar-soundtrack inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-stone-800 font-medium hover:bg-stone-100 transition-colors"
-                                    data-track-id="<?= esc((string) $item['track_id']) ?>"
-                                    data-track-title="<?= esc($item['track_title']) ?>"
-                                    data-media-title="<?= esc($item['media_title']) ?>"
-                                    data-cover-url="<?= esc($gambarItem) ?>">
-                                    <svg class="w-3.5 h-3.5 text-[#1B4332]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" /></svg>
-                                    <span><?= $sudahLogin ? 'Putar' : 'Terkunci' ?></span>
-                                </button>
-                            </div>
-                        </article>
-                    <?php endforeach; ?>
-                </div>
+                <?php endforeach; ?>
             </div>
         </section>
     <?php endif; ?>
 
-    <!-- Grid Katalog Utama -->
+    <?php if (! $sedangMemfilter && ! empty($artisPopuler)): ?>
+        <!-- SEKSI 2: RAK ARTIS & KOMPOSER POPULER (Kartu Foto Bulat Khas Spotify) -->
+        <section aria-labelledby="judul-rak-artis">
+            <div class="flex items-baseline justify-between gap-4 mb-4">
+                <h2 id="judul-rak-artis" class="text-lg sm:text-xl font-bold tracking-tight text-white">Artis &amp; Komposer Populer</h2>
+                <a href="<?= base_url('artis') ?>" class="text-xs font-bold text-[#B3B3B3] hover:text-white hover:underline whitespace-nowrap">Lihat semua</a>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                <?php foreach ($artisPopuler as $artis): ?>
+                    <a href="<?= base_url('artis/' . (int) $artis['artist_id']) ?>" class="group rounded-lg bg-[#181818] hover:bg-[#282828] p-3.5 transition-colors flex flex-col">
+                        <div class="aspect-square w-full rounded-full overflow-hidden bg-[#242424] shadow-lg mb-3">
+                            <?php if (! empty($artis['photo_url'])): ?>
+                                <img src="<?= esc($artis['photo_url']) ?>" alt="<?= esc($artis['name']) ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <?php else: ?>
+                                <div class="w-full h-full flex items-center justify-center bg-[#1DB954]/20 text-[#1DB954] font-bold text-xl">
+                                    <?= esc(ambilInisialNama($artis['name'] ?? '')) ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                        <p class="text-sm font-bold text-white truncate"><?= esc($artis['name']) ?></p>
+                        <p class="mt-0.5 text-xs text-[#B3B3B3] truncate tabular-nums">Artis &middot; <?= (int) ($artis['total_tracks'] ?? 0) ?> trek</p>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endif; ?>
+
+    <?php if (! $sedangMemfilter && ! empty($karyaPilihan)): ?>
+        <!-- SEKSI 3: RAK FILM & ANIME PILIHAN -->
+        <section aria-labelledby="judul-rak-karya">
+            <div class="flex items-baseline justify-between gap-4 mb-4">
+                <h2 id="judul-rak-karya" class="text-lg sm:text-xl font-bold tracking-tight text-white">Film &amp; Anime Pilihan</h2>
+                <a href="<?= base_url('karya') ?>" class="text-xs font-bold text-[#B3B3B3] hover:text-white hover:underline whitespace-nowrap">Lihat semua</a>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                <?php foreach ($karyaPilihan as $karya): ?>
+                    <a href="<?= base_url('karya/' . (int) $karya['work_id']) ?>" class="group rounded-lg bg-[#181818] hover:bg-[#282828] p-3.5 transition-colors flex flex-col">
+                        <div class="relative aspect-[3/4] w-full rounded-md overflow-hidden bg-[#242424] shadow-md mb-3">
+                            <?php if (! empty($karya['poster_url'])): ?>
+                                <img src="<?= esc($karya['poster_url']) ?>" alt="<?= esc($karya['title']) ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <?php else: ?>
+                                <div class="w-full h-full flex items-center justify-center p-3 text-center text-xs font-semibold text-[#B3B3B3]"><?= esc($karya['title']) ?></div>
+                            <?php endif; ?>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                            <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-bold text-white"><?= esc($karya['media_type']) ?></span>
+                        </div>
+                        <p class="text-sm font-bold text-white truncate"><?= esc($karya['title']) ?></p>
+                        <p class="mt-0.5 text-xs text-[#B3B3B3] truncate tabular-nums">
+                            <?= esc((string) ($karya['release_year'] ?? '-')) ?> &middot; <?= (int) ($karya['total_tracks'] ?? 0) ?> OST
+                        </p>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endif; ?>
+
+    <!-- SEKSI 4: SPOTIFY TRACKLIST TABLE (KATALOG SOUNDTRACK) -->
     <section aria-labelledby="judul-daftar-katalog">
-        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5">
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4">
             <div>
-                <h2 id="judul-daftar-katalog" class="font-display text-2xl font-semibold text-stone-900">Katalog Soundtrack</h2>
-                <p class="text-sm text-stone-500 tabular-nums">
-                    Menampilkan halaman <?= $halamanAktif ?> dari <?= $totalHalaman ?> (<?= number_format($totalData, 0, ',', '.') ?> trek ditemukan)
+                <h2 id="judul-daftar-katalog" class="text-lg sm:text-xl font-bold tracking-tight text-white">
+                    <?= $sedangMemfilter ? 'Hasil Pencarian Soundtrack' : 'Katalog Lengkap Soundtrack' ?>
+                </h2>
+                <p class="text-xs text-[#B3B3B3] tabular-nums">
+                    Halaman <?= $halamanAktif ?> dari <?= $totalHalaman ?> (<?= number_format($totalData, 0, ',', '.') ?> trek tersedia)
                 </p>
             </div>
         </div>
 
         <?php if (empty($daftarLagu)): ?>
-            <div class="rounded-2xl border border-stone-200 bg-white p-10 text-center">
-                <p class="font-display text-lg font-semibold text-stone-900">Tidak ada soundtrack yang cocok dengan filter Anda</p>
-                <p class="mt-1 text-sm text-stone-600">Coba ubah kata kunci pencarian atau hapus salah satu filter kategori.</p>
-                <a href="<?= base_url('/') ?>" class="mt-4 inline-block px-4 py-2 rounded-lg bg-[#1B4332] text-white text-sm font-medium hover:bg-[#122D21]">Tampilkan Semua</a>
+            <div class="rounded-xl border border-white/10 bg-[#181818] p-10 text-center">
+                <p class="text-base font-bold text-white">Tidak ada soundtrack yang cocok dengan filter Anda</p>
+                <p class="mt-1 text-xs text-[#B3B3B3]">Coba kata kunci lain atau hapus filter aktif.</p>
+                <a href="<?= base_url('/') ?>" class="mt-4 inline-block px-5 py-2 rounded-full bg-[#1DB954] text-black text-xs font-bold hover:bg-[#1ED760]">Tampilkan Semua</a>
             </div>
         <?php else: ?>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                <?php foreach ($daftarLagu as $lagu): ?>
+            <!-- Header Tabel Tracklist -->
+            <div class="hidden md:grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/10 text-[11px] font-semibold uppercase tracking-wider text-[#B3B3B3]">
+                <div class="col-span-1 text-center">#</div>
+                <div class="col-span-5">Judul &amp; Artis</div>
+                <div class="col-span-3">Film / Anime</div>
+                <div class="col-span-2">Kategori</div>
+                <div class="col-span-1 text-right">Durasi</div>
+            </div>
+
+            <div class="divide-y divide-white/[0.04] mt-1">
+                <?php foreach ($daftarLagu as $indeks => $lagu): ?>
                     <?php
+                    $nomorBaris  = $nomorAwal + $indeks;
                     $gambarKartu = $lagu['cover_image_url'] ?: ($lagu['poster_url'] ?? '');
                     $punyaAudio  = ! empty($lagu['has_full_audio']);
                     ?>
-                    <article class="rounded-2xl border border-stone-200/80 bg-white overflow-hidden flex flex-col justify-between h-full group hover:border-stone-300 transition-colors">
-                        <div>
-                            <a href="<?= base_url('soundtrack/' . esc($lagu['slug'])) ?>" class="block relative aspect-[16/10] bg-stone-200 overflow-hidden">
-                                <?php if ($gambarKartu !== ''): ?>
-                                    <img src="<?= esc($gambarKartu) ?>" alt="<?= esc($lagu['track_title']) ?>" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105">
-                                <?php else: ?>
-                                    <div class="w-full h-full flex items-center justify-center bg-stone-200 text-stone-500 font-display text-lg">Sampul Tidak Tersedia</div>
-                                <?php endif; ?>
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
-
-                                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                                    <span class="px-2.5 py-1 rounded-md bg-[#1B4332]/90 text-white text-[11px] font-semibold tracking-wide">
-                                        <?= esc(labelKategoriLagu($lagu['usage_type'] ?? '')) ?>
-                                    </span>
-                                    <?php if (! empty($lagu['partner_source'])): ?>
-                                        <span class="px-2 py-1 rounded-md bg-black/60 text-stone-100 text-[11px] font-medium">
-                                            <?= esc($lagu['partner_source']) ?>
-                                        </span>
-                                    <?php endif; ?>
-                                </div>
-
-                                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-xs text-white">
-                                    <span class="font-medium truncate">
-                                        <?= esc($lagu['media_type']) ?> &middot; <?= esc($lagu['media_title']) ?><?= ! empty($lagu['release_year']) ? ' (' . esc((string) $lagu['release_year']) . ')' : '' ?>
-                                    </span>
-                                    <span class="tabular-nums shrink-0 font-medium bg-black/50 px-2 py-0.5 rounded">
-                                        <?= esc(formatDurasiMs($lagu['duration_ms'] ?? null)) ?>
-                                    </span>
-                                </div>
-                            </a>
-
-                            <div class="p-5">
-                                <h3 class="font-display text-lg font-semibold text-stone-900 leading-snug line-clamp-2">
-                                    <a href="<?= base_url('soundtrack/' . esc($lagu['slug'])) ?>" class="hover:text-[#1B4332] hover:underline">
-                                        <?= esc($lagu['track_title']) ?>
-                                    </a>
-                                </h3>
-
-                                <p class="mt-1.5 text-xs font-medium text-stone-600 line-clamp-1">
-                                    <?= ! empty($lagu['artists_credits']) ? esc($lagu['artists_credits']) : 'Kredit artis belum terdata' ?>
-                                </p>
-
-                                <?php if (! empty($lagu['description'])): ?>
-                                    <p class="mt-2.5 text-sm text-stone-600 line-clamp-2 leading-relaxed">
-                                        <?= esc($lagu['description']) ?>
-                                    </p>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-
-                        <div class="px-5 py-3.5 border-t border-stone-100 bg-stone-50/60 flex items-center justify-between gap-3">
-                            <a href="<?= base_url('soundtrack/' . esc($lagu['slug'])) ?>" class="text-xs font-semibold text-[#1B4332] hover:underline">
-                                Detail &amp; Adegan
-                            </a>
+                    <div class="baris-trek group grid grid-cols-12 gap-3 items-center px-3 sm:px-4 py-2.5 rounded-md hover:bg-white/[0.08] transition-colors" data-track-id="<?= esc((string) $lagu['track_id']) ?>">
+                        <!-- Kolom # / Tombol Play -->
+                        <div class="col-span-2 sm:col-span-1 flex items-center justify-center">
+                            <span class="nomor-urut-baris flex items-center justify-center">
+                                <span class="teks-nomor-trek text-xs text-[#B3B3B3] tabular-nums"><?= $nomorBaris ?></span>
+                                <span class="equalizer-mini hidden" aria-hidden="true"><span></span><span></span><span></span></span>
+                            </span>
 
                             <?php if ($punyaAudio): ?>
                                 <button type="button"
-                                    class="tombol-putar-soundtrack inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B4332] text-white text-xs font-medium hover:bg-[#122D21] transition-colors"
+                                    class="tombol-putar-soundtrack ikon-putar-baris w-8 h-8 rounded-full bg-[#1DB954] text-black items-center justify-center hover:scale-105 transition-transform"
                                     data-track-id="<?= esc((string) $lagu['track_id']) ?>"
+                                    data-track-slug="<?= esc($lagu['slug']) ?>"
                                     data-track-title="<?= esc($lagu['track_title']) ?>"
                                     data-media-title="<?= esc($lagu['media_title']) ?>"
-                                    data-cover-url="<?= esc($gambarKartu) ?>">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" /></svg>
-                                    <span><?= $sudahLogin ? 'Putar Audio' : 'Putar (Login)' ?></span>
+                                    data-cover-url="<?= esc($gambarKartu) ?>"
+                                    aria-label="Putar <?= esc($lagu['track_title']) ?>">
+                                    <svg class="w-3.5 h-3.5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                                 </button>
                             <?php else: ?>
-                                <span class="text-[11px] font-medium text-stone-500">Hanya Metadata</span>
+                                <a href="<?= base_url('soundtrack/' . esc($lagu['slug'])) ?>" class="ikon-putar-baris w-8 h-8 rounded-full bg-white/10 text-[#B3B3B3] hover:text-white items-center justify-center" title="Lihat detail metadata">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                                </a>
                             <?php endif; ?>
                         </div>
-                    </article>
+
+                        <!-- Kolom Judul & Artis -->
+                        <div class="col-span-10 sm:col-span-6 md:col-span-5 flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded bg-[#242424] overflow-hidden shrink-0">
+                                <?php if ($gambarKartu !== ''): ?>
+                                    <img src="<?= esc($gambarKartu) ?>" alt="<?= esc($lagu['track_title']) ?>" loading="lazy" class="w-full h-full object-cover">
+                                <?php endif; ?>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <a href="<?= base_url('soundtrack/' . esc($lagu['slug'])) ?>" class="judul-trek-baris text-sm font-semibold text-white hover:underline block truncate">
+                                    <?= esc($lagu['track_title']) ?>
+                                </a>
+                                <p class="text-xs text-[#B3B3B3] truncate">
+                                    <?= ! empty($lagu['artists_credits']) ? esc($lagu['artists_credits']) : 'Kredit artis belum terdata' ?>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Kolom Film / Anime -->
+                        <div class="hidden md:block md:col-span-3 min-w-0">
+                            <a href="<?= base_url('karya/' . (int) $lagu['work_id']) ?>" class="text-xs text-[#B3B3B3] hover:text-white hover:underline block truncate">
+                                <?= esc($lagu['media_title']) ?><?= ! empty($lagu['release_year']) ? ' (' . esc((string) $lagu['release_year']) . ')' : '' ?>
+                            </a>
+                            <p class="text-[11px] text-[#78716C] truncate">
+                                <?= esc($lagu['media_type']) ?><?= ! empty($lagu['partner_source']) ? ' &middot; ' . esc($lagu['partner_source']) : '' ?>
+                            </p>
+                        </div>
+
+                        <!-- Kolom Kategori & Status Audio -->
+                        <div class="hidden sm:flex sm:col-span-3 md:col-span-2 items-center gap-1.5 flex-wrap">
+                            <span class="px-2 py-0.5 rounded bg-white/10 text-[11px] font-semibold text-[#E5E5E5]">
+                                <?= esc($lagu['usage_type'] ?? 'OST') ?>
+                            </span>
+                            <?php if ($punyaAudio): ?>
+                                <span class="px-2 py-0.5 rounded bg-[#1DB954]/15 text-[11px] font-semibold text-[#1DB954]">
+                                    <?= $sudahLogin ? 'Audio' : 'Gated' ?>
+                                </span>
+                            <?php endif; ?>
+                        </div>
+
+                        <!-- Kolom Durasi -->
+                        <div class="hidden sm:flex sm:col-span-2 md:col-span-1 items-center justify-end gap-2">
+                            <span class="text-xs text-[#B3B3B3] tabular-nums"><?= esc(formatDurasiMs($lagu['duration_ms'] ?? null)) ?></span>
+                        </div>
+                    </div>
                 <?php endforeach; ?>
             </div>
 
@@ -326,18 +334,16 @@ $daftarKategori = [
                     'has_audio'      => $filterAktif['has_audio'] ?? '',
                 ], static fn ($v) => $v !== '');
                 ?>
-                <nav class="mt-8 flex items-center justify-between gap-4 border-t border-stone-200 pt-6" aria-label="Navigasi halaman katalog">
-                    <div class="text-xs text-stone-500 tabular-nums">
-                        Halaman <?= $halamanAktif ?> / <?= $totalHalaman ?>
-                    </div>
+                <nav class="mt-6 flex items-center justify-between gap-4 border-t border-white/10 pt-5" aria-label="Navigasi halaman katalog">
+                    <span class="text-xs text-[#B3B3B3] tabular-nums">Halaman <?= $halamanAktif ?> / <?= $totalHalaman ?></span>
                     <div class="flex items-center gap-2">
                         <?php if ($halamanAktif > 1): ?>
-                            <a href="<?= base_url('/?' . http_build_query(array_merge($queryDasar, ['page' => $halamanAktif - 1]))) ?>" class="px-3.5 py-2 rounded-lg border border-stone-300 bg-white text-sm font-medium text-stone-800 hover:bg-stone-100">
+                            <a href="<?= base_url('/?' . http_build_query(array_merge($queryDasar, ['page' => $halamanAktif - 1]))) ?>" class="px-4 py-1.5 rounded-full border border-white/20 text-xs font-bold text-white hover:border-white">
                                 Sebelumnya
                             </a>
                         <?php endif; ?>
                         <?php if ($halamanAktif < $totalHalaman): ?>
-                            <a href="<?= base_url('/?' . http_build_query(array_merge($queryDasar, ['page' => $halamanAktif + 1]))) ?>" class="px-3.5 py-2 rounded-lg bg-[#1B4332] text-white text-sm font-medium hover:bg-[#122D21]">
+                            <a href="<?= base_url('/?' . http_build_query(array_merge($queryDasar, ['page' => $halamanAktif + 1]))) ?>" class="px-4 py-1.5 rounded-full bg-[#1DB954] text-black text-xs font-bold hover:bg-[#1ED760]">
                                 Berikutnya
                             </a>
                         <?php endif; ?>
@@ -347,4 +353,16 @@ $daftarKategori = [
         <?php endif; ?>
     </section>
 </div>
+
+<script>
+    (function () {
+        const tombolToggle = document.getElementById('tombol-toggle-filter-lanjut');
+        const panelFilter  = document.getElementById('panel-filter-lanjut');
+        if (tombolToggle && panelFilter) {
+            tombolToggle.addEventListener('click', function () {
+                panelFilter.classList.toggle('hidden');
+            });
+        }
+    })();
+</script>
 <?= $this->endSection() ?>

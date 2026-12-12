@@ -30,17 +30,32 @@ class Beranda extends BaseController
         $responsKatalog = $klienApi->ambilGet('/soundtracks', $filterAktif);
         $isiKatalog     = $responsKatalog['isi'] ?? [];
 
-        // Ambil sorotan soundtrack ber-audio untuk bento showcase pada halaman utama awal
         $sedangMemfilter = ($kataKunci !== '' || $tipeMedia !== '' || $kategoriLagu !== '' || $sumberPartner !== '' || $punyaAudio !== '' || $halaman > 1);
         $sorotanLagu     = [];
+        $artisPopuler    = [];
+        $karyaPilihan    = [];
 
+        // Muat sorotan cepat, rak artis, dan rak film/anime pada halaman beranda awal
         if (! $sedangMemfilter) {
             $responsSorotan = $klienApi->ambilGet('/soundtracks', [
                 'has_audio' => 'true',
-                'limit'     => 5,
+                'limit'     => 6,
                 'page'      => 1,
             ]);
             $sorotanLagu = $responsSorotan['isi']['data'] ?? [];
+
+            $responsArtis = $klienApi->ambilGet('/artists', [
+                'has_photo' => 'true',
+                'limit'     => 6,
+                'page'      => 1,
+            ]);
+            $artisPopuler = $responsArtis['isi']['data'] ?? [];
+
+            $responsKarya = $klienApi->ambilGet('/works', [
+                'limit' => 6,
+                'page'  => 1,
+            ]);
+            $karyaPilihan = $responsKarya['isi']['data'] ?? [];
         }
 
         return view('beranda/index', [
@@ -48,6 +63,8 @@ class Beranda extends BaseController
             'daftarLagu'      => $isiKatalog['data'] ?? [],
             'pagination'      => $isiKatalog['pagination'] ?? ['page' => 1, 'limit' => 18, 'total' => 0, 'total_pages' => 1],
             'sorotanLagu'     => $sorotanLagu,
+            'artisPopuler'    => $artisPopuler,
+            'karyaPilihan'    => $karyaPilihan,
             'sedangMemfilter' => $sedangMemfilter,
             'filterAktif'     => $filterAktif,
             'kesalahanApi'    => $responsKatalog['status_http'] >= 500 ? ($isiKatalog['message'] ?? 'Layanan API sedang tidak tersedia.') : null,

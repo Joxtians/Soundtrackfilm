@@ -1,0 +1,164 @@
+/* Tema Spotify Web Player untuk Arsip Nada Layar */
+
+/* Scrollbar gelap tipis pada sidebar dan kanvas konten */
+.gulir-gelap::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.gulir-gelap::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.gulir-gelap::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.18);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.gulir-gelap::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Tombol Play hijau melayang pada kartu dan ubin pilihan cepat */
+.kartu-spotify .tombol-play-melayang {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 200ms ease, transform 200ms ease, background-color 150ms ease, scale 150ms ease;
+}
+
+.kartu-spotify:hover .tombol-play-melayang,
+.kartu-spotify:focus-within .tombol-play-melayang {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (max-width: 767px) {
+    .kartu-spotify .tombol-play-melayang {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Slider Seek Bar & Volume bergaya Spotify */
+.slider-spotify {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(
+        to right,
+        var(--warna-progres, #ffffff) 0%,
+        var(--warna-progres, #ffffff) var(--persen-progres, 0%),
+        #4d4d4d var(--persen-progres, 0%),
+        #4d4d4d 100%
+    );
+    outline: none;
+    cursor: pointer;
+    transition: height 120ms ease;
+}
+
+.pembungkus-slider:hover .slider-spotify {
+    --warna-progres: #1db954;
+}
+
+.slider-spotify::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: opacity 120ms ease;
+}
+
+.pembungkus-slider:hover .slider-spotify::-webkit-slider-thumb,
+.slider-spotify:focus-visible::-webkit-slider-thumb {
+    opacity: 1;
+}
+
+.slider-spotify::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 0;
+    border-radius: 9999px;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: opacity 120ms ease;
+}
+
+.pembungkus-slider:hover .slider-spotify::-moz-range-thumb,
+.slider-spotify:focus-visible::-moz-range-thumb {
+    opacity: 1;
+}
+
+/* Indikator Equalizer Mini 3-Batang untuk trek yang sedang diputar */
+.equalizer-mini {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+}
+
+.equalizer-mini span {
+    width: 3px;
+    border-radius: 1px;
+    background-color: #1db954;
+    animation: gerakEqualizer 0.85s ease-in-out infinite alternate;
+}
+
+.equalizer-mini span:nth-child(1) {
+    height: 6px;
+    animation-delay: 0ms;
+}
+
+.equalizer-mini span:nth-child(2) {
+    height: 13px;
+    animation-delay: 180ms;
+}
+
+.equalizer-mini span:nth-child(3) {
+    height: 9px;
+    animation-delay: 360ms;
+}
+
+.equalizer-mini.jeda span {
+    animation-play-state: paused;
+    height: 4px;
+}
+
+@keyframes gerakEqualizer {
+    from {
+        height: 4px;
+    }
+    to {
+        height: 14px;
+    }
+}
+
+/* Baris tracklist Spotify */
+.baris-trek .ikon-putar-baris {
+    display: none;
+}
+
+.baris-trek:hover .nomor-urut-baris,
+.baris-trek:focus-within .nomor-urut-baris {
+    display: none;
+}
+
+.baris-trek:hover .ikon-putar-baris,
+.baris-trek:focus-within .ikon-putar-baris {
+    display: inline-flex;
+}
+
+.baris-trek.trek-sedang-aktif {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+.baris-trek.trek-sedang-aktif .judul-trek-baris {
+    color: #1db954;
+}
