@@ -1,0 +1,160 @@
+/* Tema Orisinal BelakangLayar — Cinema Darkroom & Warm Vinyl Amber */
+
+/* Scrollbar gelap tipis pada sidebar dan kanvas utama */
+.gulir-cinema::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+.gulir-cinema::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.gulir-cinema::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.gulir-cinema::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(245, 158, 11, 0.45);
+}
+
+/* Slider Seek Bar & Volume bergaya Cinema Amber */
+.slider-cinema {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(
+        to right,
+        var(--warna-progres, #f59e0b) 0%,
+        var(--warna-progres, #f59e0b) var(--persen-progres, 0%),
+        #32323d var(--persen-progres, 0%),
+        #32323d 100%
+    );
+    outline: none;
+    cursor: pointer;
+}
+
+.pembungkus-slider-cinema:hover .slider-cinema {
+    --warna-progres: #fbbf24;
+}
+
+.slider-cinema::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background: #fbbf24;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.pembungkus-slider-cinema:hover .slider-cinema::-webkit-slider-thumb,
+.slider-cinema:focus-visible::-webkit-slider-thumb {
+    opacity: 1;
+    transform: scale(1.08);
+}
+
+.slider-cinema::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 0;
+    border-radius: 9999px;
+    background: #fbbf24;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    transition: opacity 120ms ease;
+}
+
+.pembungkus-slider-cinema:hover .slider-cinema::-moz-range-thumb,
+.slider-cinema:focus-visible::-moz-range-thumb {
+    opacity: 1;
+}
+
+/* Indikator gelombang suara aktif 3 batang */
+.gelombang-aktif {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+}
+
+.gelombang-aktif span {
+    width: 3px;
+    border-radius: 1px;
+    background-color: #f59e0b;
+    animation: gerakGelombangCinema 0.8s ease-in-out infinite alternate;
+}
+
+.gelombang-aktif span:nth-child(1) {
+    height: 6px;
+    animation-delay: 0ms;
+}
+
+.gelombang-aktif span:nth-child(2) {
+    height: 13px;
+    animation-delay: 160ms;
+}
+
+.gelombang-aktif span:nth-child(3) {
+    height: 8px;
+    animation-delay: 320ms;
+}
+
+.gelombang-aktif.jeda span {
+    animation-play-state: paused;
+    height: 4px;
+}
+
+@keyframes gerakGelombangCinema {
+    from {
+        height: 4px;
+    }
+    to {
+        height: 14px;
+    }
+}
+
+/* Baris tracklist BelakangLayar */
+.baris-trek.trek-sedang-aktif {
+    background-color: rgba(245, 158, 11, 0.09);
+    border-color: rgba(245, 158, 11, 0.25);
+}
+
+.baris-trek.trek-sedang-aktif .judul-trek-baris {
+    color: #fbbf24;
+}
+
+/* Aksesibilitas touch: tombol putar di baris daftar selalu tampil di mobile dan halus saat hover di desktop */
+@media (min-width: 768px) {
+    .baris-trek .tombol-putar-baris {
+        opacity: 0.72;
+        transition: opacity 150ms ease, transform 150ms ease;
+    }
+    .baris-trek:hover .tombol-putar-baris,
+    .baris-trek:focus-within .tombol-putar-baris,
+    .baris-trek.trek-sedang-aktif .tombol-putar-baris {
+        opacity: 1;
+    }
+}
+
+/* Animasi Toast Notifikasi */
+@keyframes masukToast {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.toast-muncul {
+    animation: masukToast 180ms ease-out forwards;
+}

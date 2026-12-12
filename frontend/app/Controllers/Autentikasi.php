@@ -68,11 +68,18 @@ class Autentikasi extends BaseController
 
     public function prosesDaftar()
     {
-        $username      = trim((string) $this->request->getPost('username'));
-        $email         = trim((string) $this->request->getPost('email'));
-        $namaLengkap   = trim((string) $this->request->getPost('full_name'));
-        $kataSandi     = (string) $this->request->getPost('password');
-        $tujuanKembali = $this->bersihkanTujuanKembali((string) $this->request->getPost('kembali'));
+        $username           = trim((string) $this->request->getPost('username'));
+        $email              = trim((string) $this->request->getPost('email'));
+        $namaLengkap        = trim((string) $this->request->getPost('full_name'));
+        $kataSandi          = (string) $this->request->getPost('password');
+        $konfirmasiSandi    = (string) $this->request->getPost('password_confirm');
+        $tujuanKembali      = $this->bersihkanTujuanKembali((string) $this->request->getPost('kembali'));
+
+        if ($kataSandi !== $konfirmasiSandi) {
+            return redirect()->back()
+                ->withInput()
+                ->with('kesalahan', 'Konfirmasi kata sandi tidak cocok dengan kata sandi.');
+        }
 
         $klienApi = new KlienApiSoundtrack();
         $respons  = $klienApi->kirimPost('/auth/register', [
@@ -83,7 +90,10 @@ class Autentikasi extends BaseController
         ]);
 
         if ($respons['status_http'] !== 201 || empty($respons['isi']['access_token'])) {
-            $pesanError = $respons['isi']['messages'] ?? $respons['isi']['message'] ?? 'Pendaftaran gagal.';
+            $pesanError = $respons['isi']['messages']['error']
+                ?? $respons['isi']['messages']
+                ?? $respons['isi']['message']
+                ?? 'Pendaftaran gagal.';
             if (is_array($pesanError)) {
                 $pesanError = implode(' ', array_values($pesanError));
             }

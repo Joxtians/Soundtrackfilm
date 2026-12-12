@@ -9,7 +9,7 @@ class Home extends BaseController
     public function index(): ResponseInterface
     {
         return $this->response->setJSON([
-            'name'      => 'Soundtrack Catalog REST API',
+            'name'      => 'BelakangLayar — Soundtrack Catalog REST API',
             'database'  => 'db_soundtrack',
             'status'    => 'ok',
             'endpoints' => [

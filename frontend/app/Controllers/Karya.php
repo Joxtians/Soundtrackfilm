@@ -14,6 +14,7 @@ class Karya extends BaseController
         $kataKunci     = trim((string) ($this->request->getGet('q') ?? ''));
         $tipeMedia     = trim((string) ($this->request->getGet('media_type') ?? ''));
         $sumberPartner = trim((string) ($this->request->getGet('partner_source') ?? ''));
+        $tahunRilis    = trim((string) ($this->request->getGet('release_year') ?? ''));
 
         $filterAktif = [
             'page'           => $halaman,
@@ -21,6 +22,7 @@ class Karya extends BaseController
             'q'              => $kataKunci,
             'media_type'     => $tipeMedia,
             'partner_source' => $sumberPartner,
+            'release_year'   => $tahunRilis,
         ];
 
         $respons = $klienApi->ambilGet('/works', $filterAktif);

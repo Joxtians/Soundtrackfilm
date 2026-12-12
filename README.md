@@ -1,8 +1,8 @@
-# Katalog Soundtrack Film & Anime (`db_soundtrack`) — CodeIgniter 4
+# BelakangLayar — Katalog Soundtrack Film & Anime (`db_soundtrack`)
 
-Proyek ini terdiri dari **dua aplikasi CodeIgniter 4 terpisah**:
+Proyek **BelakangLayar** terdiri dari **dua aplikasi CodeIgniter 4 terpisah**:
 1. **`backend/`** (port `8080`): Server REST API berbahasa PHP/CodeIgniter 4 yang terhubung ke PostgreSQL 16 (`db_soundtrack`).
-2. **`frontend/`** (port `8081`): Aplikasi web katalog soundtrack berbasis CodeIgniter 4 yang mengonsumsi Backend REST API melalui HTTP (`KlienApiSoundtrack`) dengan sistem *Gated Audio Player*.
+2. **`frontend/`** (port `8081`): Aplikasi web **BelakangLayar** berbasis CodeIgniter 4 yang mengonsumsi Backend REST API melalui HTTP (`KlienApiSoundtrack`) dengan *Cinema Audio Player*, antrean putar, halaman integrasi mitra (`/mitra`), dan *Gated Audio Player*.
 
 ---
 

@@ -13,6 +13,7 @@ $routes->get('artis', 'Artis::index');
 $routes->get('artis/(:num)', 'Artis::detail/$1');
 $routes->get('karya', 'Karya::index');
 $routes->get('karya/(:num)', 'Karya::detail/$1');
+$routes->get('mitra', 'Mitra::index');
 
 // Autentikasi & halaman profil
 $routes->get('masuk', 'Autentikasi::formMasuk');
