@@ -45,17 +45,32 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
     </script>
     <link rel="stylesheet" href="<?= base_url('css/belakanglayar.css') ?>">
 </head>
-<body class="bg-[#0B0B0D] text-stone-100 font-sans antialiased overflow-x-hidden md:h-screen md:flex md:flex-col md:overflow-hidden min-h-screen flex flex-col">
+<body class="bg-[#09090B] text-stone-100 font-sans antialiased overflow-x-hidden md:h-screen md:flex md:flex-col md:overflow-hidden min-h-screen flex flex-col">
 
     <!-- INDIKATOR MUAT HALAMAN HALUS (PJAX) -->
-    <div id="indikator-muat-halaman" class="hidden fixed top-0 inset-x-0 h-0.5 bg-[#F59E0B] z-50 animate-pulse" aria-hidden="true"></div>
+    <div id="indikator-muat-halaman" class="hidden fixed top-0 inset-x-0 h-0.5 bg-[#F59E0B] z-[60] animate-pulse" aria-hidden="true"></div>
 
-    <!-- TOP NAVIGATION BAR -->
-    <header class="h-16 shrink-0 bg-[#0B0B0D]/95 border-b border-white/[0.08] px-3 sm:px-5 flex items-center justify-between gap-3 z-40">
-        <!-- Logo Orisinal BelakangLayar (Bingkai Film + Gelombang Suara) -->
-        <div class="flex items-center gap-6 shrink-0">
+    <?php
+    $queryAktifSsr     = service('request')->getGet();
+    $menuAudioAktif    = ($pathSekarang === '/' && ($queryAktifSsr['has_audio'] ?? '') === 'true');
+    $menuOpeningAktif  = ($pathSekarang === '/' && strtoupper((string) ($queryAktifSsr['usage_type'] ?? '')) === 'OPENING');
+    $menuEndingAktif   = ($pathSekarang === '/' && strtoupper((string) ($queryAktifSsr['usage_type'] ?? '')) === 'ENDING');
+    $menuBgmAktif      = ($pathSekarang === '/' && strtoupper((string) ($queryAktifSsr['usage_type'] ?? '')) === 'BGM');
+    $menuAnitrackAktif = ($pathSekarang === '/' && strtoupper((string) ($queryAktifSsr['partner_source'] ?? '')) === 'ANITRACK');
+    $menuBioskopAktif  = ($pathSekarang === '/' && strtoupper((string) ($queryAktifSsr['partner_source'] ?? '')) === 'BIOSKOP');
+    $menuMitraAktif    = str_starts_with($pathSekarang, '/mitra');
+    ?>
+
+    <!-- TOP NAVIGATION BAR SEMI-TRANSPARAN -->
+    <header class="h-16 shrink-0 bg-[#09090B]/80 backdrop-blur-xl border-b border-white/[0.06] px-3 sm:px-5 flex items-center justify-between gap-3 z-40">
+        <!-- Tombol Drawer Mobile + Logo Orisinal BelakangLayar -->
+        <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+            <button type="button" id="tombol-buka-sidebar-mobile" class="xl:hidden p-2 rounded-xl text-stone-300 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] transition-colors" aria-label="Buka menu navigasi samping">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="17" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+
             <a href="<?= base_url('/') ?>" class="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] rounded-lg pr-1">
-                <span class="w-9 h-9 rounded-xl bg-[#F59E0B] text-[#0B0B0D] flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105">
+                <span class="w-9 h-9 rounded-xl bg-[#F59E0B] text-[#09090B] flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 shadow-sm shadow-[#F59E0B]/20">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="4" width="18" height="16" rx="2.5" />
                         <path d="M8 15V9" />
@@ -71,16 +86,16 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
 
             <!-- Navigasi Utama -->
             <nav id="nav-utama-desktop" class="hidden lg:flex items-center gap-1 text-xs font-semibold" aria-label="Navigasi utama">
-                <a href="<?= base_url('/') ?>" data-awalan-rute="/" class="px-3 py-2 rounded-lg transition-colors <?= $pathSekarang === '/' ? 'bg-white/10 text-white' : 'text-stone-400 hover:text-white hover:bg-white/5' ?>">
+                <a href="<?= base_url('/') ?>" data-awalan-rute="/" class="px-3.5 py-1.5 rounded-full transition-colors <?= $pathSekarang === '/' ? 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/25' : 'text-stone-400 hover:text-white hover:bg-white/[0.06] border border-transparent' ?>">
                     Katalog
                 </a>
-                <a href="<?= base_url('karya') ?>" data-awalan-rute="/karya" class="px-3 py-2 rounded-lg transition-colors <?= str_starts_with($pathSekarang, '/karya') ? 'bg-white/10 text-white' : 'text-stone-400 hover:text-white hover:bg-white/5' ?>">
+                <a href="<?= base_url('karya') ?>" data-awalan-rute="/karya" class="px-3.5 py-1.5 rounded-full transition-colors <?= str_starts_with($pathSekarang, '/karya') ? 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/25' : 'text-stone-400 hover:text-white hover:bg-white/[0.06] border border-transparent' ?>">
                     Film &amp; Anime
                 </a>
-                <a href="<?= base_url('artis') ?>" data-awalan-rute="/artis" class="px-3 py-2 rounded-lg transition-colors <?= str_starts_with($pathSekarang, '/artis') ? 'bg-white/10 text-white' : 'text-stone-400 hover:text-white hover:bg-white/5' ?>">
+                <a href="<?= base_url('artis') ?>" data-awalan-rute="/artis" class="px-3.5 py-1.5 rounded-full transition-colors <?= str_starts_with($pathSekarang, '/artis') ? 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/25' : 'text-stone-400 hover:text-white hover:bg-white/[0.06] border border-transparent' ?>">
                     Artis
                 </a>
-                <a href="<?= base_url('mitra') ?>" data-awalan-rute="/mitra" class="px-3 py-2 rounded-lg transition-colors <?= str_starts_with($pathSekarang, '/mitra') ? 'bg-white/10 text-[#FBBF24]' : 'text-stone-400 hover:text-white hover:bg-white/5' ?>">
+                <a href="<?= base_url('mitra') ?>" data-awalan-rute="/mitra" class="px-3.5 py-1.5 rounded-full transition-colors <?= str_starts_with($pathSekarang, '/mitra') ? 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/25' : 'text-stone-400 hover:text-white hover:bg-white/[0.06] border border-transparent' ?>">
                     Mitra
                 </a>
             </nav>
@@ -97,101 +112,162 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 name="q"
                 value="<?= esc($kataCariAtas) ?>"
                 placeholder="Cari soundtrack, film, anime, atau artis..."
-                class="w-full h-9 rounded-xl bg-[#1B1B21] hover:bg-[#24242C] focus:bg-[#24242C] border border-white/10 focus:border-[#F59E0B]/70 pl-9 pr-4 text-xs sm:text-sm text-white placeholder:text-stone-500 focus:outline-none transition-colors"
+                class="w-full h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-[#16161C] border border-white/[0.08] focus:border-[#F59E0B]/60 pl-9 pr-4 text-xs sm:text-sm text-white placeholder:text-stone-500 focus:outline-none transition-colors"
             >
         </form>
 
         <!-- Tombol Akun -->
         <div class="flex items-center gap-2 shrink-0">
             <?php if ($sudahLogin): ?>
-                <a href="<?= base_url('profil') ?>" class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#1B1B21] hover:bg-[#24242C] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors">
-                    <span class="w-6 h-6 rounded-lg bg-[#F59E0B] text-[#0B0B0D] text-[11px] font-bold flex items-center justify-center">
+                <a href="<?= base_url('profil') ?>" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] hover:bg-white/[0.1] px-2.5 py-1 text-xs font-semibold text-white transition-colors">
+                    <span class="w-6 h-6 rounded-full bg-[#F59E0B] text-[#09090B] text-[11px] font-bold flex items-center justify-center">
                         <?= esc(ambilInisialNama($penggunaLogin['full_name'] ?? $penggunaLogin['username'] ?? 'U')) ?>
                     </span>
-                    <span class="hidden sm:inline max-w-[110px] truncate"><?= esc($penggunaLogin['username'] ?? 'Profil') ?></span>
+                    <span class="hidden sm:inline max-w-[110px] truncate pr-1"><?= esc($penggunaLogin['username'] ?? 'Profil') ?></span>
                 </a>
                 <form method="post" action="<?= base_url('keluar') ?>" class="inline" data-tanpa-pjax="true">
-                    <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-400 hover:text-white hover:bg-white/10 transition-colors">
+                    <button type="submit" class="px-3 py-1.5 rounded-full text-xs font-semibold text-stone-400 hover:text-white hover:bg-white/[0.08] transition-colors">
                         Keluar
                     </button>
                 </form>
             <?php else: ?>
-                <a href="<?= base_url('daftar?kembali=' . urlencode($urlKembali)) ?>" data-tautan-auth="daftar" class="hidden sm:inline-block px-3.5 py-1.5 rounded-xl border border-white/15 text-xs font-semibold text-stone-200 hover:border-white/40 hover:text-white transition-colors">
+                <a href="<?= base_url('daftar?kembali=' . urlencode($urlKembali)) ?>" data-tautan-auth="daftar" class="hidden sm:inline-block px-3.5 py-1.5 rounded-full border border-white/15 text-xs font-semibold text-stone-200 hover:border-white/40 hover:text-white transition-colors">
                     Daftar
                 </a>
-                <a href="<?= base_url('masuk?kembali=' . urlencode($urlKembali)) ?>" data-tautan-auth="masuk" class="px-4 py-1.5 rounded-xl bg-[#F59E0B] text-[#0B0B0D] text-xs font-bold hover:bg-[#FBBF24] transition-colors">
+                <a href="<?= base_url('masuk?kembali=' . urlencode($urlKembali)) ?>" data-tautan-auth="masuk" class="px-4 py-1.5 rounded-full bg-[#F59E0B] text-[#09090B] text-xs font-bold hover:bg-[#FBBF24] transition-colors">
                     Masuk
                 </a>
             <?php endif; ?>
         </div>
     </header>
 
-    <!-- WORKSPACE UTAMA (SIDEBAR KURASI KIRI + KANVAS UTAMA) -->
+    <!-- OVERLAY DRAWER SIDEBAR MOBILE -->
+    <div id="overlay-sidebar-mobile" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-xs xl:hidden" aria-hidden="true"></div>
+
+    <!-- WORKSPACE UTAMA (SIDEBAR TERPADU + KANVAS SINEMATIK) -->
     <div class="flex-1 flex md:min-h-0">
-        <!-- Left Curation Rail (Desktop xl) -->
-        <aside id="sidebar-kiri-belakanglayar" class="hidden xl:flex xl:w-60 shrink-0 flex-col justify-between border-r border-white/[0.08] bg-[#0B0B0D] p-4 overflow-y-auto gulir-cinema">
+        <!-- Sidebar Kiri (Drawer di < xl, Rel Permanen di xl) -->
+        <aside id="sidebar-kiri-belakanglayar" class="transisi-drawer fixed inset-y-0 left-0 z-50 w-64 -translate-x-full xl:static xl:translate-x-0 xl:w-64 shrink-0 flex flex-col justify-between border-r border-white/[0.06] bg-[#0D0D11] px-3.5 py-5 overflow-y-auto gulir-cinema" aria-label="Menu samping BelakangLayar">
             <div class="space-y-6">
+                <!-- Header Drawer Khusus Mobile/Tablet -->
+                <div class="flex items-center justify-between px-2 pb-3 border-b border-white/[0.06] xl:hidden">
+                    <span class="font-display font-bold text-base text-white">Navigasi</span>
+                    <button type="button" id="tombol-tutup-sidebar-mobile" class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-white/[0.08] transition-colors" aria-label="Tutup menu samping">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <!-- Seksi Jelajahi (khusus layar < lg di dalam drawer) -->
+                <div class="lg:hidden">
+                    <p class="px-2.5 text-[10px] font-bold uppercase tracking-widest text-stone-500">Jelajahi</p>
+                    <div class="mt-2 space-y-1 text-[13px] font-medium">
+                        <a href="<?= base_url('/') ?>" data-awalan-rute="/" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-colors <?= $pathSekarang === '/' ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <svg class="w-4 h-4 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                            <span>Katalog Utama</span>
+                        </a>
+                        <a href="<?= base_url('karya') ?>" data-awalan-rute="/karya" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-colors <?= str_starts_with($pathSekarang, '/karya') ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <svg class="w-4 h-4 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 12h18"/></svg>
+                            <span>Film &amp; Anime</span>
+                        </a>
+                        <a href="<?= base_url('artis') ?>" data-awalan-rute="/artis" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-colors <?= str_starts_with($pathSekarang, '/artis') ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <svg class="w-4 h-4 shrink-0 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="9" cy="7" r="4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/></svg>
+                            <span>Artis &amp; Komposer</span>
+                        </a>
+                    </div>
+                </div>
+
                 <!-- Seksi Pustaka Suara -->
                 <div>
-                    <p class="px-2 text-[11px] font-bold uppercase tracking-widest text-stone-500">Pustaka Suara</p>
-                    <div class="mt-2 space-y-1 text-xs font-medium">
-                        <a href="<?= base_url('/?has_audio=true') ?>" class="flex items-center justify-between px-2.5 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-white/5 transition-colors">
-                            <span>Audio Siap Putar</span>
-                            <span class="text-[11px] text-[#FBBF24] tabular-nums">387</span>
+                    <p class="px-2.5 text-[10px] font-bold uppercase tracking-widest text-stone-500">Pustaka Suara</p>
+                    <div class="mt-2 space-y-1 text-[13px] font-medium">
+                        <a href="<?= base_url('/?has_audio=true') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuAudioAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                                <span class="truncate">Audio Siap Putar</span>
+                            </span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 tabular-nums shrink-0">387</span>
                         </a>
-                        <a href="<?= base_url('/?usage_type=OPENING') ?>" class="flex items-center justify-between px-2.5 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-white/5 transition-colors">
-                            <span>Lagu Pembuka</span>
-                            <span class="text-[11px] text-stone-500">OP</span>
+                        <a href="<?= base_url('/?usage_type=OPENING') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuOpeningAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                                <span class="truncate">Lagu Pembuka</span>
+                            </span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">OP</span>
                         </a>
-                        <a href="<?= base_url('/?usage_type=ENDING') ?>" class="flex items-center justify-between px-2.5 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-white/5 transition-colors">
-                            <span>Lagu Penutup</span>
-                            <span class="text-[11px] text-stone-500">ED</span>
+                        <a href="<?= base_url('/?usage_type=ENDING') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuEndingAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 9l6 3-6 3V9z"/></svg>
+                                <span class="truncate">Lagu Penutup</span>
+                            </span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">ED</span>
                         </a>
-                        <a href="<?= base_url('/?usage_type=BGM') ?>" class="flex items-center justify-between px-2.5 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-white/5 transition-colors">
-                            <span>Musik Latar (BGM)</span>
-                            <span class="text-[11px] text-[#E05A33]">BGM</span>
+                        <a href="<?= base_url('/?usage_type=BGM') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuBgmAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h2"/><path d="M9 7v10"/><path d="M14 4v16"/><path d="M19 9v6"/></svg>
+                                <span class="truncate">Musik Latar</span>
+                            </span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">BGM</span>
                         </a>
                     </div>
                 </div>
 
                 <!-- Seksi Koneksi Mitra -->
                 <div>
-                    <p class="px-2 text-[11px] font-bold uppercase tracking-widest text-stone-500">Koneksi Mitra</p>
-                    <div class="mt-2 space-y-1 text-xs font-medium">
-                        <a href="<?= base_url('/?partner_source=ANITRACK') ?>" class="flex items-center justify-between px-2.5 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-white/5 transition-colors">
-                            <span>AniTrack Anime</span>
-                            <span class="w-2 h-2 rounded-full bg-[#2DD4BF]"></span>
+                    <p class="px-2.5 text-[10px] font-bold uppercase tracking-widest text-stone-500">Koneksi Mitra</p>
+                    <div class="mt-2 space-y-1 text-[13px] font-medium">
+                        <a href="<?= base_url('/?partner_source=ANITRACK') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuAnitrackAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <svg class="w-4 h-4 shrink-0 text-[#2DD4BF]/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+                                <span class="truncate">AniTrack Anime</span>
+                            </span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">MAL</span>
                         </a>
-                        <a href="<?= base_url('/?partner_source=BIOSKOP') ?>" class="flex items-center justify-between px-2.5 py-2 rounded-lg text-stone-300 hover:text-white hover:bg-white/5 transition-colors">
-                            <span>Bioskop Film</span>
-                            <span class="w-2 h-2 rounded-full bg-[#E05A33]"></span>
+                        <a href="<?= base_url('/?partner_source=BIOSKOP') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuBioskopAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <svg class="w-4 h-4 shrink-0 text-[#E05A33]/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 12h18"/></svg>
+                                <span class="truncate">Bioskop Film</span>
+                            </span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">TMDB</span>
                         </a>
-                        <a href="<?= base_url('mitra') ?>" data-awalan-rute="/mitra" class="flex items-center justify-between px-2.5 py-2 rounded-lg <?= str_starts_with($pathSekarang, '/mitra') ? 'bg-white/10 text-[#FBBF24]' : 'text-stone-300 hover:text-white hover:bg-white/5' ?> transition-colors">
-                            <span>Uji Lookup Mitra</span>
-                            <span class="text-[11px] text-[#FBBF24]">&rarr;</span>
+                        <a href="<?= base_url('mitra') ?>" data-awalan-rute="/mitra" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuMitraAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                <span class="truncate">Uji Lookup Mitra</span>
+                            </span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">API</span>
                         </a>
                     </div>
                 </div>
             </div>
 
-            <!-- Kartu Status Pemutar -->
-            <div class="mt-6 rounded-xl border border-white/[0.08] bg-[#131317] p-3.5 text-xs">
-                <?php if ($sudahLogin): ?>
-                    <p class="font-bold text-white">Pemutar Audio Terbuka</p>
-                    <p class="mt-1 text-stone-400 leading-relaxed">Aktif untuk <span class="text-white font-semibold"><?= esc($penggunaLogin['username'] ?? '-') ?></span>. Semua trek tercatat ke riwayat.</p>
-                    <a href="<?= base_url('profil') ?>" class="mt-3 inline-block text-xs font-bold text-[#FBBF24] hover:underline">Buka Riwayat Putar &rarr;</a>
-                <?php else: ?>
-                    <p class="font-bold text-white">Mode Pengunjung</p>
-                    <p class="mt-1 text-stone-400 leading-relaxed">Katalog &amp; adegan terbuka bebas. Masuk akun untuk memutar audio soundtrack.</p>
-                    <a href="<?= base_url('masuk?kembali=' . urlencode($urlKembali)) ?>" data-tautan-auth="masuk" class="mt-3 inline-block px-3.5 py-1.5 rounded-lg bg-[#F59E0B] text-[#0B0B0D] font-bold hover:bg-[#FBBF24] transition-colors">
-                        Masuk Akun
-                    </a>
-                <?php endif; ?>
+            <!-- Status Akun Ringkas di Bawah Sidebar -->
+            <div class="mt-6 pt-4 border-t border-white/[0.06]">
+                <div class="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3.5 text-xs">
+                    <?php if ($sudahLogin): ?>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#2DD4BF] shrink-0"></span>
+                            <p class="font-semibold text-white truncate">Pemutar Aktif &middot; <?= esc($penggunaLogin['username'] ?? '-') ?></p>
+                        </div>
+                        <p class="mt-1.5 text-[11px] text-stone-400 leading-relaxed">Seluruh pemutaran tercatat otomatis ke riwayat akun.</p>
+                        <a href="<?= base_url('profil') ?>" class="mt-3 inline-flex items-center justify-center w-full px-3 py-1.5 rounded-lg bg-[#F59E0B]/15 hover:bg-[#F59E0B] text-[#FBBF24] hover:text-[#09090B] border border-[#F59E0B]/30 text-[11px] font-semibold transition-colors">
+                            Buka Riwayat Putar
+                        </a>
+                    <?php else: ?>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0"></span>
+                            <p class="font-semibold text-white">Mode Pengunjung</p>
+                        </div>
+                        <p class="mt-1.5 text-[11px] text-stone-400 leading-relaxed">Katalog &amp; adegan terbuka bebas. Masuk akun untuk memutar audio.</p>
+                        <a href="<?= base_url('masuk?kembali=' . urlencode($urlKembali)) ?>" data-tautan-auth="masuk" class="mt-3 inline-flex items-center justify-center w-full px-3 py-1.5 rounded-lg bg-[#F59E0B]/15 hover:bg-[#F59E0B] text-[#FBBF24] hover:text-[#09090B] border border-[#F59E0B]/30 text-[11px] font-semibold transition-colors">
+                            Masuk Akun
+                        </a>
+                    <?php endif; ?>
+                </div>
             </div>
         </aside>
 
         <!-- Kanvas Utama -->
-        <main id="kanvas-utama-belakanglayar" data-status-login="<?= $sudahLogin ? '1' : '0' ?>" class="flex-1 bg-[#131317] md:overflow-y-auto gulir-cinema min-w-0 pb-40 md:pb-8">
+        <main id="kanvas-utama-belakanglayar" data-status-login="<?= $sudahLogin ? '1' : '0' ?>" class="flex-1 bg-[#09090B] md:overflow-y-auto gulir-cinema min-w-0 pb-40 md:pb-8">
             <?php if ($pesanSukses || $pesanError): ?>
                 <div class="px-4 sm:px-6 lg:px-8 pt-4">
                     <?php if ($pesanSukses): ?>
@@ -239,7 +315,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
     </aside>
 
     <!-- PERSISTENT BOTTOM CINEMA PLAYER BAR -->
-    <section id="bilah-pemutar-audio" class="fixed bottom-14 md:bottom-0 inset-x-0 md:static h-auto md:h-[82px] shrink-0 bg-[#0B0B0D]/95 backdrop-blur-lg border-t border-white/10 px-3 sm:px-5 py-2.5 md:py-0 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 md:gap-4 z-40" aria-label="Pemutar audio BelakangLayar">
+    <section id="bilah-pemutar-audio" class="fixed bottom-14 md:bottom-0 inset-x-0 md:static h-auto md:h-[82px] shrink-0 bg-[#0B0B0F]/95 backdrop-blur-xl border-t border-white/[0.08] px-3 sm:px-5 py-2.5 md:py-0 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 md:gap-4 z-40" aria-label="Pemutar audio BelakangLayar">
         <!-- Info Trek Kiri -->
         <div class="flex items-center gap-3 min-w-0 md:w-[30%]">
             <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-[#1B1B21] border border-white/10 overflow-hidden shrink-0 flex items-center justify-center">
@@ -312,7 +388,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
     </section>
 
     <!-- NAVIGASI BAWAH MOBILE -->
-    <nav id="nav-bawah-mobile" class="md:hidden fixed bottom-0 inset-x-0 h-14 bg-[#0B0B0D]/95 border-t border-white/10 flex items-center justify-around text-[10px] font-semibold z-40" aria-label="Navigasi mobile">
+    <nav id="nav-bawah-mobile" class="md:hidden fixed bottom-0 inset-x-0 h-14 bg-[#0B0B0F]/95 backdrop-blur-xl border-t border-white/[0.08] flex items-center justify-around text-[10px] font-semibold z-40" aria-label="Navigasi mobile">
         <a href="<?= base_url('/') ?>" data-awalan-rute="/" class="flex flex-col items-center gap-1 <?= $pathSekarang === '/' ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
             <span>Katalog</span>
@@ -406,6 +482,9 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             const navDesktop        = document.getElementById('nav-utama-desktop');
             const navMobile         = document.getElementById('nav-bawah-mobile');
             const sidebarKiri       = document.getElementById('sidebar-kiri-belakanglayar');
+            const overlaySidebar    = document.getElementById('overlay-sidebar-mobile');
+            const tombolBukaSidebar = document.getElementById('tombol-buka-sidebar-mobile');
+            const tombolTutupSidebar= document.getElementById('tombol-tutup-sidebar-mobile');
 
             const tombolPlayPause   = document.getElementById('tombol-play-pause-utama');
             const ikonPlayUtama     = document.getElementById('ikon-play-utama');
@@ -917,8 +996,38 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
 
             tombolBisu.addEventListener('click', toggleBisu);
 
-            // Shortcut keyboard (Spasi untuk Play/Pause, M untuk Bisu)
+            // Kontrol buka/tutup drawer sidebar pada layar tablet & ponsel
+            function bukaSidebarMobile() {
+                if (!sidebarKiri || !overlaySidebar) {
+                    return;
+                }
+                sidebarKiri.classList.remove('-translate-x-full');
+                overlaySidebar.classList.remove('hidden');
+            }
+
+            function tutupSidebarMobile() {
+                if (!sidebarKiri || !overlaySidebar) {
+                    return;
+                }
+                sidebarKiri.classList.add('-translate-x-full');
+                overlaySidebar.classList.add('hidden');
+            }
+
+            if (tombolBukaSidebar) {
+                tombolBukaSidebar.addEventListener('click', bukaSidebarMobile);
+            }
+            if (tombolTutupSidebar) {
+                tombolTutupSidebar.addEventListener('click', tutupSidebarMobile);
+            }
+            if (overlaySidebar) {
+                overlaySidebar.addEventListener('click', tutupSidebarMobile);
+            }
+
+            // Shortcut keyboard (Spasi untuk Play/Pause, M untuk Bisu, Escape untuk tutup drawer)
             document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    tutupSidebarMobile();
+                }
                 const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
                 if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) {
                     return;
@@ -1066,11 +1175,19 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                             ? (pathTujuan === '/' || pathTujuan === '')
                             : pathTujuan.startsWith(awalan);
 
-                        tautan.classList.remove('bg-white/10', 'text-white', 'text-[#FBBF24]', 'text-stone-400', 'hover:text-white', 'hover:bg-white/5');
+                        tautan.classList.remove(
+                            'bg-[#F59E0B]/15',
+                            'text-[#FBBF24]',
+                            'border-[#F59E0B]/25',
+                            'border-transparent',
+                            'text-stone-400',
+                            'hover:text-white',
+                            'hover:bg-white/[0.06]'
+                        );
                         if (aktif) {
-                            tautan.classList.add('bg-white/10', awalan === '/mitra' ? 'text-[#FBBF24]' : 'text-white');
+                            tautan.classList.add('bg-[#F59E0B]/15', 'text-[#FBBF24]', 'border-[#F59E0B]/25');
                         } else {
-                            tautan.classList.add('text-stone-400', 'hover:text-white', 'hover:bg-white/5');
+                            tautan.classList.add('text-stone-400', 'hover:text-white', 'hover:bg-white/[0.06]', 'border-transparent');
                         }
                     });
                 }
@@ -1092,24 +1209,34 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 if (sidebarKiri) {
                     sidebarKiri.querySelectorAll('a[href]').forEach(function (tautan) {
                         try {
+                            if (tautan.hasAttribute('data-tautan-auth') || tautan.classList.contains('inline-flex')) {
+                                return;
+                            }
+
                             const urlItem = new URL(tautan.href, window.location.href);
-                            const awalan = tautan.getAttribute('data-awalan-rute');
-                            const aktif = awalan === '/mitra'
-                                ? pathTujuan.startsWith('/mitra')
-                                : ((urlItem.pathname + urlItem.search) === penuhTujuan && urlItem.search !== '');
+                            const awalan  = tautan.getAttribute('data-awalan-rute');
+                            let aktif     = false;
 
-                            if (tautan.hasAttribute('data-tautan-auth')) {
-                                return;
-                            }
-                            if (tautan.classList.contains('inline-block')) {
-                                return;
-                            }
-
-                            tautan.classList.remove('bg-white/10', 'text-[#FBBF24]', 'text-stone-300', 'hover:text-white', 'hover:bg-white/5');
-                            if (aktif) {
-                                tautan.classList.add('bg-white/10', 'text-[#FBBF24]');
+                            if (awalan) {
+                                aktif = awalan === '/'
+                                    ? (pathTujuan === '/' && urlObj.search === '')
+                                    : pathTujuan.startsWith(awalan);
                             } else {
-                                tautan.classList.add('text-stone-300', 'hover:text-white', 'hover:bg-white/5');
+                                aktif = (urlItem.pathname + urlItem.search) === penuhTujuan && urlItem.search !== '';
+                            }
+
+                            tautan.classList.remove(
+                                'item-sidebar-aktif',
+                                'text-stone-300',
+                                'hover:text-white',
+                                'hover:bg-white/[0.05]',
+                                'border',
+                                'border-transparent'
+                            );
+                            if (aktif) {
+                                tautan.classList.add('item-sidebar-aktif');
+                            } else {
+                                tautan.classList.add('text-stone-300', 'hover:text-white', 'hover:bg-white/[0.05]', 'border', 'border-transparent');
                             }
                         } catch (err) {
                             // Abaikan tautan tidak valid
@@ -1190,6 +1317,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
 
                     kanvasUtama.scrollTop = 0;
                     window.scrollTo(0, 0);
+                    tutupSidebarMobile();
 
                     perbaruiStatusNavigasiDanAuth(new URL(urlFinalString, window.location.href));
 

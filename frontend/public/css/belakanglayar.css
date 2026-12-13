@@ -158,3 +158,34 @@
 .toast-muncul {
     animation: masukToast 180ms ease-out forwards;
 }
+
+/* Latar hero statis yang melebur halus ke dasar gelap #09090B (tanpa kotak keras) */
+.latar-hero-statis {
+    background:
+        linear-gradient(90deg, #09090b 0%, rgba(9, 9, 11, 0.88) 42%, rgba(9, 9, 11, 0.35) 100%),
+        linear-gradient(180deg, rgba(9, 9, 11, 0.35) 0%, rgba(9, 9, 11, 0.15) 45%, #09090b 100%);
+}
+
+/* Gaya terpadu menu sidebar aktif agar menyatu dengan kanvas BelakangLayar */
+.item-sidebar-aktif {
+    position: relative;
+    background-color: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.22);
+    color: #fbbf24;
+}
+
+.item-sidebar-aktif::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 9999px;
+    background-color: #f59e0b;
+}
+
+/* Transisi halus drawer sidebar responsif */
+.transisi-drawer {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
