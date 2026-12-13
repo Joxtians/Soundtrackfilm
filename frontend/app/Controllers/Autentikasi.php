@@ -8,6 +8,8 @@ class Autentikasi extends BaseController
 {
     public function formMasuk()
     {
+        $this->setHeaderAntiCache();
+
         if ($this->session->get('access_token')) {
             return redirect()->to($this->ruteDashboardSesuaiPeran());
         }
@@ -25,6 +27,22 @@ class Autentikasi extends BaseController
         $identitas     = trim((string) $this->request->getPost('identifier'));
         $kataSandi     = (string) $this->request->getPost('password');
         $tujuanKembali = $this->bersihkanTujuanKembali((string) $this->request->getPost('kembali'));
+        $inginJson     = $this->permintaanInginJson();
+
+        // Tolak pengajuan kosong tanpa memuat ulang halaman pada permintaan AJAX
+        if ($identitas === '' || $kataSandi === '') {
+            $pesanKosong = 'Email atau username dan password wajib diisi.';
+            if ($inginJson) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status'  => 422,
+                    'message' => $pesanKosong,
+                ]);
+            }
+
+            return redirect()->back()
+                ->withInput()
+                ->with('kesalahan', $pesanKosong);
+        }
 
         $klienApi = new KlienApiSoundtrack();
         $respons  = $klienApi->kirimPost('/auth/login', [
@@ -33,13 +51,27 @@ class Autentikasi extends BaseController
         ]);
 
         if ($respons['status_http'] !== 200 || empty($respons['isi']['access_token'])) {
-            $pesanError = $respons['isi']['messages']['error']
-                ?? $respons['isi']['message']
-                ?? 'Gagal masuk. Periksa kembali email/username dan kata sandi Anda.';
+            if (in_array($respons['status_http'], [400, 401, 422], true)) {
+                $pesanError = 'Email atau password salah.';
+                $kodeStatus = 401;
+            } elseif ($respons['status_http'] === 403) {
+                $pesanError = (string) ($respons['isi']['message'] ?? 'Akun Anda sedang dinonaktifkan. Hubungi administrator.');
+                $kodeStatus = 403;
+            } else {
+                $pesanError = (string) ($respons['isi']['message'] ?? 'Tidak dapat menghubungi server autentikasi. Coba lagi.');
+                $kodeStatus = $respons['status_http'] >= 400 ? $respons['status_http'] : 500;
+            }
+
+            if ($inginJson) {
+                return $this->response->setStatusCode($kodeStatus)->setJSON([
+                    'status'  => $kodeStatus,
+                    'message' => $pesanError,
+                ]);
+            }
 
             return redirect()->back()
                 ->withInput()
-                ->with('kesalahan', is_array($pesanError) ? implode(' ', $pesanError) : $pesanError);
+                ->with('kesalahan', $pesanError);
         }
 
         $penggunaLogin = $respons['isi']['user'] ?? [];
@@ -51,12 +83,22 @@ class Autentikasi extends BaseController
 
         $tujuanAkhir = $tujuanKembali !== '' ? $tujuanKembali : $this->ruteDashboardSesuaiPeran($penggunaLogin);
 
+        if ($inginJson) {
+            return $this->response->setStatusCode(200)->setJSON([
+                'status'       => 200,
+                'message'      => 'Login berhasil.',
+                'redirect_url' => base_url(ltrim($tujuanAkhir, '/')),
+            ]);
+        }
+
         return redirect()->to($tujuanAkhir)
             ->with('sukses', 'Berhasil masuk. Pemutar audio penuh kini aktif untuk akun Anda.');
     }
 
     public function formDaftar()
     {
+        $this->setHeaderAntiCache();
+
         if ($this->session->get('access_token')) {
             return redirect()->to($this->ruteDashboardSesuaiPeran());
         }
@@ -72,15 +114,24 @@ class Autentikasi extends BaseController
     public function prosesDaftar()
     {
         $username        = trim((string) $this->request->getPost('username'));
-        $email           = trim((string) $this->request->getPost('email'));
+        $email           = strtolower(trim((string) $this->request->getPost('email')));
         $kataSandi       = (string) $this->request->getPost('password');
         $konfirmasiSandi = (string) $this->request->getPost('password_confirm');
         $tujuanKembali   = $this->bersihkanTujuanKembali((string) $this->request->getPost('kembali'));
+        $inginJson       = $this->permintaanInginJson();
 
-        if ($kataSandi !== $konfirmasiSandi) {
+        $pesanValidasi = $this->validasiInputDaftar($username, $email, $kataSandi, $konfirmasiSandi);
+        if ($pesanValidasi !== null) {
+            if ($inginJson) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status'  => 422,
+                    'message' => $pesanValidasi,
+                ]);
+            }
+
             return redirect()->back()
                 ->withInput()
-                ->with('kesalahan', 'Konfirmasi kata sandi tidak cocok dengan kata sandi.');
+                ->with('kesalahan', $pesanValidasi);
         }
 
         $klienApi = new KlienApiSoundtrack();
@@ -91,13 +142,18 @@ class Autentikasi extends BaseController
             'password'  => $kataSandi,
         ]);
 
-        if ($respons['status_http'] !== 201 || empty($respons['isi']['access_token'])) {
-            $pesanError = $respons['isi']['messages']['error']
-                ?? $respons['isi']['messages']
-                ?? $respons['isi']['message']
-                ?? 'Pendaftaran gagal.';
+        if ($respons['status_http'] !== 201) {
+            $pesanError = $respons['isi']['messages'] ?? $respons['isi']['message'] ?? 'Pendaftaran gagal.';
             if (is_array($pesanError)) {
                 $pesanError = implode(' ', array_values($pesanError));
+            }
+            $kodeStatus = $respons['status_http'] >= 400 ? $respons['status_http'] : 400;
+
+            if ($inginJson) {
+                return $this->response->setStatusCode($kodeStatus)->setJSON([
+                    'status'  => $kodeStatus,
+                    'message' => (string) $pesanError,
+                ]);
             }
 
             return redirect()->back()
@@ -105,14 +161,25 @@ class Autentikasi extends BaseController
                 ->with('kesalahan', (string) $pesanError);
         }
 
-        $this->session->set([
-            'pengguna'      => $respons['isi']['user'] ?? [],
-            'access_token'  => $respons['isi']['access_token'],
-            'refresh_token' => $respons['isi']['refresh_token'] ?? '',
-        ]);
+        // Cabut token sementara dari endpoint register agar pengguna tidak otomatis login
+        $tokenAksesBaru   = (string) ($respons['isi']['access_token'] ?? '');
+        $tokenRefreshBaru = (string) ($respons['isi']['refresh_token'] ?? '');
+        if ($tokenAksesBaru !== '' || $tokenRefreshBaru !== '') {
+            $klienApi->kirimPost('/auth/logout', ['refresh_token' => $tokenRefreshBaru], $tokenAksesBaru);
+        }
 
-        return redirect()->to($tujuanKembali !== '' ? $tujuanKembali : '/dashboard')
-            ->with('sukses', 'Akun berhasil dibuat. Anda sekarang dapat memutar audio soundtrack durasi penuh.');
+        $urlMasuk = base_url('masuk' . ($tujuanKembali !== '' ? '?kembali=' . urlencode($tujuanKembali) : ''));
+
+        if ($inginJson) {
+            return $this->response->setStatusCode(201)->setJSON([
+                'status'       => 201,
+                'message'      => 'Pendaftaran berhasil! Silakan login.',
+                'redirect_url' => $urlMasuk,
+            ]);
+        }
+
+        return redirect()->to($urlMasuk)
+            ->with('sukses', 'Pendaftaran berhasil! Silakan login.');
     }
 
     public function formLupaSandi()
@@ -172,13 +239,18 @@ class Autentikasi extends BaseController
             $klienApi->kirimPost('/auth/logout', ['refresh_token' => $tokenRefresh], $tokenAkses);
         }
 
+        // Hapus data sesi dan hancurkan sesi agar tombol Back tidak bisa membuka akun
         $this->session->remove(['pengguna', 'access_token', 'refresh_token']);
+        $this->session->destroy();
+        $this->setHeaderAntiCache();
 
-        return redirect()->to('/')->with('sukses', 'Anda telah keluar dari akun.');
+        return redirect()->to('/masuk');
     }
 
     public function profil()
     {
+        $this->setHeaderAntiCache();
+
         if (! $this->session->get('access_token')) {
             return redirect()->to('/masuk?kembali=/profil');
         }
@@ -205,6 +277,53 @@ class Autentikasi extends BaseController
     }
 
     /**
+     * Memeriksa apakah permintaan mengharapkan respons JSON (AJAX fetch).
+     */
+    private function permintaanInginJson(): bool
+    {
+        if ($this->request->isAJAX()) {
+            return true;
+        }
+
+        $headerTerima = strtolower((string) $this->request->getHeaderLine('Accept'));
+        return str_contains($headerTerima, 'application/json');
+    }
+
+    /**
+     * Memvalidasi isian formulir pendaftaran dengan pesan kesalahan spesifik.
+     */
+    private function validasiInputDaftar(
+        string $username,
+        string $email,
+        string $kataSandi,
+        string $konfirmasiSandi
+    ): ?string {
+        if ($username === '') {
+            return 'Username wajib diisi.';
+        }
+        if (strlen($username) < 3 || strlen($username) > 50) {
+            return 'Username harus terdiri dari 3 sampai 50 karakter.';
+        }
+        if ($email === '') {
+            return 'Alamat email wajib diisi.';
+        }
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return 'Format alamat email tidak valid.';
+        }
+        if ($kataSandi === '') {
+            return 'Kata sandi wajib diisi.';
+        }
+        if (strlen($kataSandi) < 8) {
+            return 'Kata sandi minimal 8 karakter.';
+        }
+        if ($kataSandi !== $konfirmasiSandi) {
+            return 'Konfirmasi kata sandi tidak cocok dengan kata sandi.';
+        }
+
+        return null;
+    }
+
+    /**
      * Memastikan URL redirect setelah login hanya berupa path internal yang aman.
      */
     private function bersihkanTujuanKembali(string $tujuan): string
@@ -214,7 +333,17 @@ class Autentikasi extends BaseController
             return '';
         }
 
-        return str_starts_with($tujuan, '/') ? $tujuan : '/' . $tujuan;
+        $pathBersih = str_starts_with($tujuan, '/') ? $tujuan : '/' . $tujuan;
+        $pathDasar  = (string) parse_url($pathBersih, PHP_URL_PATH);
+
+        // Hindari kembali ke halaman autentikasi setelah login berhasil
+        foreach (['/masuk', '/daftar', '/keluar', '/lupa-sandi'] as $ruteAuth) {
+            if ($pathDasar === $ruteAuth || str_starts_with($pathDasar, $ruteAuth . '/')) {
+                return '';
+            }
+        }
+
+        return $pathBersih;
     }
 
     /**

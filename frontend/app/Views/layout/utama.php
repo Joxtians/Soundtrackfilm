@@ -128,11 +128,10 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                     </span>
                     <span class="hidden sm:inline max-w-[110px] truncate pr-1"><?= esc($penggunaLogin['username'] ?? 'Dashboard') ?></span>
                 </a>
-                <form method="post" action="<?= base_url('keluar') ?>" class="inline" data-tanpa-pjax="true">
-                    <button type="submit" class="px-3 py-1.5 rounded-full text-xs font-semibold text-stone-400 hover:text-white hover:bg-white/[0.08] transition-colors">
-                        Keluar
-                    </button>
-                </form>
+                <button type="button" id="tombol-buka-konfirmasi-logout" class="px-3 py-1.5 rounded-full text-xs font-semibold text-stone-400 hover:text-white hover:bg-white/[0.08] transition-colors">
+                    Keluar
+                </button>
+                <form id="form-logout-utama" method="post" action="<?= base_url('keluar') ?>" class="hidden" data-tanpa-pjax="true"></form>
             <?php else: ?>
                 <a href="<?= base_url('daftar?kembali=' . urlencode($urlKembali)) ?>" data-tautan-auth="daftar" class="hidden sm:inline-block px-3.5 py-1.5 rounded-full border border-white/15 text-xs font-semibold text-stone-200 hover:border-white/40 hover:text-white transition-colors">
                     Daftar
@@ -410,6 +409,34 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 <a id="tautan-modal-daftar" data-tautan-auth="daftar" href="<?= base_url('daftar?kembali=' . urlencode($urlKembali)) ?>" class="flex-1 text-center px-5 py-2.5 rounded-xl border border-white/25 text-white text-sm font-semibold hover:border-white transition-colors">
                     Daftar Gratis
                 </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI LOGOUT -->
+    <div id="modal-konfirmasi-logout" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/75 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="judul-modal-logout">
+        <div class="w-full max-w-xs rounded-2xl border border-white/15 bg-[#1B1B21] p-5 shadow-2xl">
+            <h2 id="judul-modal-logout" class="font-display text-base font-bold text-white">Logout sekarang?</h2>
+            <p class="mt-1.5 text-xs text-stone-400">Sesi akun Anda pada perangkat ini akan diakhiri.</p>
+            <div class="mt-5 flex items-center justify-end gap-2.5">
+                <button type="button" id="tombol-konfirmasi-logout-tidak" class="px-4 py-2 rounded-xl border border-white/20 text-xs font-semibold text-stone-200 hover:border-white/40 hover:text-white transition-colors">
+                    Tidak
+                </button>
+                <button type="button" id="tombol-konfirmasi-logout-ya" class="px-4 py-2 rounded-xl bg-[#E05A33] hover:bg-[#EA6B45] text-xs font-bold text-white transition-colors">
+                    Ya
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PENDAFTARAN BERHASIL -->
+    <div id="modal-daftar-berhasil" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/80 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="judul-modal-daftar-berhasil">
+        <div class="w-full max-w-sm rounded-2xl border border-white/15 bg-[#1B1B21] p-6 shadow-2xl">
+            <h2 id="judul-modal-daftar-berhasil" class="font-display text-lg font-bold text-white">Pendaftaran berhasil! Silakan login.</h2>
+            <div class="mt-5 flex justify-end">
+                <button type="button" id="tombol-ok-daftar-berhasil" class="px-6 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#FBBF24] text-xs sm:text-sm font-bold text-[#09090B] transition-colors">
+                    OK
+                </button>
             </div>
         </div>
     </div>
@@ -1263,10 +1290,117 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 overlaySidebar.addEventListener('click', tutupSidebarMobile);
             }
 
-            // Shortcut keyboard (Spasi untuk Play/Pause, M untuk Bisu, Escape untuk tutup drawer)
+            // Penanganan modal konfirmasi logout & popup pendaftaran berhasil
+            const modalKonfirmasiLogout   = document.getElementById('modal-konfirmasi-logout');
+            const tombolLogoutYa          = document.getElementById('tombol-konfirmasi-logout-ya');
+            const tombolLogoutTidak       = document.getElementById('tombol-konfirmasi-logout-tidak');
+            const formLogoutUtama         = document.getElementById('form-logout-utama');
+            const modalDaftarBerhasil     = document.getElementById('modal-daftar-berhasil');
+            const tombolOkDaftarBerhasil  = document.getElementById('tombol-ok-daftar-berhasil');
+            let urlTujuanSetelahDaftar    = urlDasarMasuk;
+
+            function bukaModalKonfirmasiLogout() {
+                if (!modalKonfirmasiLogout) {
+                    return;
+                }
+                modalKonfirmasiLogout.classList.remove('hidden');
+                modalKonfirmasiLogout.classList.add('flex');
+                if (tombolLogoutTidak) {
+                    tombolLogoutTidak.focus();
+                }
+            }
+
+            function tutupModalKonfirmasiLogout() {
+                if (!modalKonfirmasiLogout) {
+                    return;
+                }
+                modalKonfirmasiLogout.classList.add('hidden');
+                modalKonfirmasiLogout.classList.remove('flex');
+            }
+
+            function bukaModalDaftarBerhasil(urlMasukTujuan) {
+                urlTujuanSetelahDaftar = urlMasukTujuan || urlDasarMasuk;
+                if (!modalDaftarBerhasil) {
+                    window.location.href = urlTujuanSetelahDaftar;
+                    return;
+                }
+                modalDaftarBerhasil.classList.remove('hidden');
+                modalDaftarBerhasil.classList.add('flex');
+                if (tombolOkDaftarBerhasil) {
+                    tombolOkDaftarBerhasil.focus();
+                }
+            }
+
+            if (modalKonfirmasiLogout) {
+                modalKonfirmasiLogout.addEventListener('click', function (e) {
+                    if (e.target === modalKonfirmasiLogout) {
+                        tutupModalKonfirmasiLogout();
+                    }
+                });
+            }
+
+            if (tombolLogoutTidak) {
+                tombolLogoutTidak.addEventListener('click', tutupModalKonfirmasiLogout);
+            }
+
+            if (tombolLogoutYa) {
+                tombolLogoutYa.addEventListener('click', function () {
+                    hentikanPemutarYoutube();
+                    if (elemenAudio) {
+                        elemenAudio.pause();
+                    }
+                    tutupModalKonfirmasiLogout();
+                    if (formLogoutUtama) {
+                        formLogoutUtama.submit();
+                    }
+                });
+            }
+
+            if (tombolOkDaftarBerhasil) {
+                tombolOkDaftarBerhasil.addEventListener('click', function () {
+                    window.location.href = urlTujuanSetelahDaftar;
+                });
+            }
+
+            // Validasi ringan client-side sebelum memanggil endpoint pendaftaran
+            function validasiFormDaftarSisiKlien(username, email, sandi, konfirmasiSandi) {
+                if (!username) {
+                    return 'Username wajib diisi.';
+                }
+                if (username.length < 3 || username.length > 50) {
+                    return 'Username harus terdiri dari 3 sampai 50 karakter.';
+                }
+                if (!email) {
+                    return 'Alamat email wajib diisi.';
+                }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    return 'Format alamat email tidak valid.';
+                }
+                if (!sandi) {
+                    return 'Kata sandi wajib diisi.';
+                }
+                if (sandi.length < 8) {
+                    return 'Kata sandi minimal 8 karakter.';
+                }
+                if (sandi !== konfirmasiSandi) {
+                    return 'Konfirmasi kata sandi tidak cocok dengan kata sandi.';
+                }
+                return null;
+            }
+
+            function tampilkanErrorFormInline(elemenNotif, pesan) {
+                if (!elemenNotif) {
+                    return;
+                }
+                elemenNotif.textContent = pesan;
+                elemenNotif.classList.remove('hidden');
+            }
+
+            // Shortcut keyboard (Spasi untuk Play/Pause, M untuk Bisu, Escape untuk tutup drawer/modal)
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') {
                     tutupSidebarMobile();
+                    tutupModalKonfirmasiLogout();
                 }
                 const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
                 if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) {
@@ -1307,6 +1441,13 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
 
             // Aksi delegasi global (aman untuk konten yang dimuat via PJAX)
             document.addEventListener('click', function (e) {
+                const tombolBukaLogout = e.target.closest('#tombol-buka-konfirmasi-logout');
+                if (tombolBukaLogout) {
+                    e.preventDefault();
+                    bukaModalKonfirmasiLogout();
+                    return;
+                }
+
                 const tombolFilterRiwayat = e.target.closest('.tombol-filter-riwayat');
                 if (tombolFilterRiwayat) {
                     const tipeFilter = tombolFilterRiwayat.getAttribute('data-filter-media') || 'SEMUA';
@@ -1391,8 +1532,154 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 navigasiHalus(tautan.href, true);
             });
 
-            // PJAX untuk form pencarian & filter GET agar audio tetap bermain
-            document.addEventListener('submit', function (e) {
+            // Penanganan AJAX form login & daftar (tanpa reload halaman bila validasi/kredensial gagal)
+            document.addEventListener('submit', async function (e) {
+                const formMasuk = e.target.closest('#form-masuk-akun');
+                if (formMasuk) {
+                    e.preventDefault();
+                    const kotakError   = document.getElementById('notifikasi-error-masuk');
+                    const inputId      = document.getElementById('input-identifier');
+                    const inputSandi   = document.getElementById('input-password');
+                    const tombolKirim  = document.getElementById('tombol-submit-masuk');
+
+                    if (kotakError) {
+                        kotakError.classList.add('hidden');
+                        kotakError.textContent = '';
+                    }
+
+                    const nilaiIdentitas = inputId ? inputId.value.trim() : '';
+                    const nilaiSandi     = inputSandi ? inputSandi.value : '';
+                    if (!nilaiIdentitas || !nilaiSandi) {
+                        tampilkanErrorFormInline(kotakError, 'Email atau username dan password wajib diisi.');
+                        if (inputSandi) {
+                            inputSandi.value = '';
+                            inputSandi.focus();
+                        }
+                        return;
+                    }
+
+                    const teksAsli = tombolKirim ? tombolKirim.textContent : 'Masuk Sekarang';
+                    if (tombolKirim) {
+                        tombolKirim.disabled    = true;
+                        tombolKirim.textContent = 'Memproses...';
+                    }
+
+                    try {
+                        const respons = await fetch(formMasuk.getAttribute('action'), {
+                            method: 'POST',
+                            body: new FormData(formMasuk),
+                            credentials: 'same-origin',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json',
+                            },
+                        });
+                        const hasil = await respons.json().catch(function () { return {}; });
+
+                        if (respons.ok && hasil.redirect_url) {
+                            window.location.href = hasil.redirect_url;
+                            return;
+                        }
+
+                        tampilkanErrorFormInline(kotakError, hasil.message || 'Email atau password salah.');
+                        if (inputSandi) {
+                            inputSandi.value = '';
+                            inputSandi.focus();
+                        }
+                    } catch (err) {
+                        tampilkanErrorFormInline(kotakError, 'Gagal terhubung ke server. Silakan coba lagi.');
+                        if (inputSandi) {
+                            inputSandi.value = '';
+                        }
+                    } finally {
+                        if (tombolKirim) {
+                            tombolKirim.disabled    = false;
+                            tombolKirim.textContent = teksAsli;
+                        }
+                    }
+                    return;
+                }
+
+                const formDaftar = e.target.closest('#form-daftar-akun');
+                if (formDaftar) {
+                    e.preventDefault();
+                    const kotakError        = document.getElementById('notifikasi-error-daftar');
+                    const inputUsername     = document.getElementById('daftar-username');
+                    const inputEmail        = document.getElementById('daftar-email');
+                    const inputSandi        = document.getElementById('daftar-password');
+                    const inputKonfirmasi   = document.getElementById('daftar-password-confirm');
+                    const tombolKirim       = document.getElementById('tombol-submit-daftar');
+
+                    if (kotakError) {
+                        kotakError.classList.add('hidden');
+                        kotakError.textContent = '';
+                    }
+
+                    const nilaiUsername   = inputUsername ? inputUsername.value.trim() : '';
+                    const nilaiEmail      = inputEmail ? inputEmail.value.trim() : '';
+                    const nilaiSandi      = inputSandi ? inputSandi.value : '';
+                    const nilaiKonfirmasi = inputKonfirmasi ? inputKonfirmasi.value : '';
+
+                    const pesanValidasi = validasiFormDaftarSisiKlien(nilaiUsername, nilaiEmail, nilaiSandi, nilaiKonfirmasi);
+                    if (pesanValidasi) {
+                        tampilkanErrorFormInline(kotakError, pesanValidasi);
+                        if (inputSandi) {
+                            inputSandi.value = '';
+                        }
+                        if (inputKonfirmasi) {
+                            inputKonfirmasi.value = '';
+                        }
+                        return;
+                    }
+
+                    const teksAsli = tombolKirim ? tombolKirim.textContent : 'Daftar Akun';
+                    if (tombolKirim) {
+                        tombolKirim.disabled    = true;
+                        tombolKirim.textContent = 'Mendaftarkan...';
+                    }
+
+                    try {
+                        const respons = await fetch(formDaftar.getAttribute('action'), {
+                            method: 'POST',
+                            body: new FormData(formDaftar),
+                            credentials: 'same-origin',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json',
+                            },
+                        });
+                        const hasil = await respons.json().catch(function () { return {}; });
+
+                        if (respons.ok) {
+                            bukaModalDaftarBerhasil(hasil.redirect_url || urlDasarMasuk);
+                            return;
+                        }
+
+                        tampilkanErrorFormInline(kotakError, hasil.message || 'Pendaftaran gagal. Periksa kembali isian Anda.');
+                        if (inputSandi) {
+                            inputSandi.value = '';
+                        }
+                        if (inputKonfirmasi) {
+                            inputKonfirmasi.value = '';
+                        }
+                    } catch (err) {
+                        tampilkanErrorFormInline(kotakError, 'Gagal terhubung ke server. Silakan coba lagi.');
+                        if (inputSandi) {
+                            inputSandi.value = '';
+                        }
+                        if (inputKonfirmasi) {
+                            inputKonfirmasi.value = '';
+                        }
+                    } finally {
+                        if (tombolKirim) {
+                            tombolKirim.disabled    = false;
+                            tombolKirim.textContent = teksAsli;
+                        }
+                    }
+                    return;
+                }
+
+                // PJAX untuk form pencarian & filter GET agar audio tetap bermain
                 const formulir = e.target.closest('form');
                 if (!formulir || formulir.method.toLowerCase() !== 'get' || formulir.hasAttribute('data-tanpa-pjax')) {
                     return;
@@ -1633,6 +1920,21 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
 
             window.addEventListener('popstate', function () {
                 navigasiHalus(window.location.href, false);
+            });
+
+            // Muat ulang paksa halaman terproteksi saat diakses lewat tombol Back (bfcache)
+            window.addEventListener('pageshow', function (ev) {
+                const ruteTerproteksi = /^\/(dashboard|profil|profile|admin)(\/|$)/.test(window.location.pathname);
+                if (!ruteTerproteksi) {
+                    return;
+                }
+                const navigasiEntri = (window.performance && window.performance.getEntriesByType)
+                    ? window.performance.getEntriesByType('navigation')[0]
+                    : null;
+                const dariBackForward = Boolean(navigasiEntri && navigasiEntri.type === 'back_forward');
+                if (ev.persisted || dariBackForward) {
+                    window.location.reload();
+                }
             });
 
             // Modul pencarian & katalog gabungan API Mitra (AniCine + NontonYuk) dengan loading "Menyalakan server..." & retry

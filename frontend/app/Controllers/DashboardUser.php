@@ -8,6 +8,8 @@ class DashboardUser extends BaseController
 {
     public function index()
     {
+        $this->setHeaderAntiCache();
+
         if (! $this->session->get('access_token')) {
             return redirect()->to('/masuk?kembali=/dashboard');
         }

@@ -39,4 +39,15 @@ abstract class BaseController extends Controller
 
         $this->session = service('session');
     }
+
+    /**
+     * Mengatur header anti-cache agar halaman sensitif tidak disimpan oleh bfcache browser.
+     */
+    protected function setHeaderAntiCache(): void
+    {
+        $this->response
+            ->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->setHeader('Pragma', 'no-cache')
+            ->setHeader('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
+    }
 }

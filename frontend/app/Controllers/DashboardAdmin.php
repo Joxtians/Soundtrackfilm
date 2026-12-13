@@ -9,6 +9,8 @@ class DashboardAdmin extends BaseController
 {
     public function index()
     {
+        $this->setHeaderAntiCache();
+
         if ($alihkan = $this->wajibAdmin()) {
             return $alihkan;
         }
@@ -30,6 +32,8 @@ class DashboardAdmin extends BaseController
 
     public function soundtrack()
     {
+        $this->setHeaderAntiCache();
+
         if ($alihkan = $this->wajibAdmin()) {
             return $alihkan;
         }
@@ -61,6 +65,8 @@ class DashboardAdmin extends BaseController
 
     public function formTambahSoundtrack()
     {
+        $this->setHeaderAntiCache();
+
         if ($alihkan = $this->wajibAdmin()) {
             return $alihkan;
         }
@@ -102,6 +108,8 @@ class DashboardAdmin extends BaseController
 
     public function formEditSoundtrack($id)
     {
+        $this->setHeaderAntiCache();
+
         if ($alihkan = $this->wajibAdmin()) {
             return $alihkan;
         }
@@ -161,6 +169,8 @@ class DashboardAdmin extends BaseController
 
     public function pengguna()
     {
+        $this->setHeaderAntiCache();
+
         if ($alihkan = $this->wajibAdmin()) {
             return $alihkan;
         }
@@ -207,6 +217,8 @@ class DashboardAdmin extends BaseController
 
     public function logPutar()
     {
+        $this->setHeaderAntiCache();
+
         if ($alihkan = $this->wajibAdmin()) {
             return $alihkan;
         }
@@ -232,6 +244,8 @@ class DashboardAdmin extends BaseController
 
     public function akun()
     {
+        $this->setHeaderAntiCache();
+
         if ($alihkan = $this->wajibAdmin()) {
             return $alihkan;
         }

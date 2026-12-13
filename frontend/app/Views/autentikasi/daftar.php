@@ -21,8 +21,10 @@ $urlTabMasuk = base_url('masuk' . (! empty($tujuanKembali) ? '?kembali=' . urlen
             Daftar gratis untuk memutar soundtrack film &amp; anime berdurasi penuh.
         </p>
 
-        <form method="post" action="<?= base_url('daftar') ?>" class="mt-6 space-y-4">
+        <form id="form-daftar-akun" method="post" action="<?= base_url('daftar') ?>" class="mt-6 space-y-4" data-tanpa-pjax="true" novalidate>
             <input type="hidden" name="kembali" value="<?= esc($tujuanKembali ?? '') ?>">
+
+            <div id="notifikasi-error-daftar" role="alert" class="hidden rounded-xl border border-red-500/45 bg-red-500/15 px-3.5 py-2.5 text-xs sm:text-sm text-red-100"></div>
 
             <div>
                 <label for="daftar-username" class="block text-xs font-semibold text-stone-200 mb-1.5">Username</label>
@@ -56,8 +58,8 @@ $urlTabMasuk = base_url('masuk' . (! empty($tujuanKembali) ? '?kembali=' . urlen
                 </div>
             </div>
 
-            <button type="submit" class="w-full rounded-xl bg-[#F59E0B] px-5 py-3 text-sm font-bold text-[#09090B] hover:bg-[#FBBF24] transition-colors">
-                Buat Akun &amp; Masuk
+            <button id="tombol-submit-daftar" type="submit" class="w-full rounded-xl bg-[#F59E0B] px-5 py-3 text-sm font-bold text-[#09090B] hover:bg-[#FBBF24] transition-colors">
+                Daftar Akun
             </button>
         </form>
 
