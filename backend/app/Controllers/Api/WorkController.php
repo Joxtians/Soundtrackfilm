@@ -285,7 +285,7 @@ class WorkController extends ResourceController
     }
 
     /**
-     * Endpoint kompatibilitas GET /api/works/{id} (meneruskan work_id lama atau mencoba anime AniCine).
+     * Endpoint kompatibilitas GET /api/works/{id} (mengarahkan ke anime AniCine atau film NontonYuk bila ditemukan).
      */
     public function show($id = null)
     {
@@ -293,34 +293,16 @@ class WorkController extends ResourceController
             return $this->fail('ID karya harus berupa angka.', 400);
         }
 
-        $workId          = (int) $id;
-        $modelSoundtrack = new SoundtrackModel();
-        $infoLama        = $modelSoundtrack->ambilInfoKaryaDariWorkId($workId);
+        $idKarya = (int) $id;
 
-        if ($infoLama !== null && ! empty($infoLama['partner_media_id'])) {
-            if (strtoupper((string) $infoLama['partner_source']) === 'ANITRACK') {
-                return $this->detailAnime($infoLama['partner_media_id']);
-            }
-            if (strtoupper((string) $infoLama['partner_source']) === 'BIOSKOP') {
-                return $this->detailFilm($infoLama['partner_media_id']);
-            }
+        // Prioritaskan lookup anime AniCine, lalu coba film NontonYuk bila tidak ditemukan
+        $klienAnicine = new LayananApiAnicine();
+        $hasilAnime   = $klienAnicine->ambilDetailAnime($idKarya);
+        if ($hasilAnime['berhasil']) {
+            return $this->detailAnime($idKarya);
         }
 
-        // Jika karya non-mitra masih punya soundtrack terhubung work_id, tampilkan metadata minimal + soundtrack-nya
-        if ($infoLama !== null) {
-            $infoLama['label_media']  = strtoupper((string) $infoLama['media_type']) === 'FILM' ? 'Film' : 'Anime';
-            $infoLama['soundtracks']  = $modelSoundtrack->ambilSoundtrackBerdasarkanKarya($workId);
-            $infoLama['total_tracks'] = count($infoLama['soundtracks']);
-
-            return $this->respond([
-                'status'  => 200,
-                'message' => 'Detail karya beserta soundtrack',
-                'data'    => $infoLama,
-            ]);
-        }
-
-        // Fallback terakhir: anggap ID sebagai anime_id AniCine
-        return $this->detailAnime($workId);
+        return $this->detailFilm($idKarya);
     }
 
     /**

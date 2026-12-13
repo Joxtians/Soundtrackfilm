@@ -104,7 +104,11 @@ $artisPertama = $daftarArtis[0] ?? null;
             </div>
             <?php if ($punyaAudio): ?>
                 <p id="status-pemutaran-detail" class="mt-2.5 text-xs <?= $sudahLogin ? 'text-[#2DD4BF]' : 'text-[#FBBF24]' ?>">
-                    <?= $sudahLogin ? 'Akses audio terbuka untuk akun Anda.' : 'Audio dilindungi akun (401 jika belum login).' ?>
+                    <?php if ($sudahLogin): ?>
+                        <?= ! empty($lagu['is_full_version']) ? 'Audio Durasi Penuh tersedia untuk akun Anda.' : 'Akses audio terbuka untuk akun Anda.' ?>
+                    <?php else: ?>
+                        <?= ! empty($lagu['is_full_version']) ? 'Audio Durasi Penuh dilindungi akun (401 jika belum login).' : 'Audio dilindungi akun (401 jika belum login).' ?>
+                    <?php endif; ?>
                 </p>
             <?php endif; ?>
         </div>

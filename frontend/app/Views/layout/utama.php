@@ -185,7 +185,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                                 <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
                                 <span class="truncate">Audio Siap Putar</span>
                             </span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 tabular-nums shrink-0">387</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">Full</span>
                         </a>
                         <a href="<?= base_url('/?usage_type=OPENING') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuOpeningAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
                             <span class="flex items-center gap-2.5 min-w-0">
@@ -288,7 +288,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             <footer class="mt-12 mx-4 sm:mx-6 lg:mx-8 pt-6 pb-8 border-t border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-stone-400">
                 <div>
                     <p class="font-display font-bold text-sm text-white">BelakangLayar</p>
-                    <p class="mt-0.5">Arsip soundtrack film &amp; anime berbasis CodeIgniter 4 dan PostgreSQL (<code class="text-stone-300">db_soundtrack</code>).</p>
+                    <p class="mt-0.5">Arsip soundtrack film &amp; anime terintegrasi API mitra AniCine &amp; NontonYuk.</p>
                 </div>
                 <div class="flex items-center gap-4">
                     <a href="<?= base_url('mitra') ?>" class="hover:text-white">Integrasi Mitra</a>
@@ -297,6 +297,22 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             </footer>
         </main>
     </div>
+
+    <!-- DOCKED MINI-PLAYER RESMI YOUTUBE (Terlihat saat memutar sesuai ToS YouTube, tidak terputus saat pindah halaman) -->
+    <aside id="wadah-pemutar-youtube" class="hidden fixed right-3 bottom-[154px] md:bottom-[92px] z-40 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-white/15 bg-[#131317]/95 backdrop-blur-lg shadow-2xl overflow-hidden" aria-label="Pemutar YouTube durasi penuh">
+        <div class="px-3 py-1.5 border-b border-white/10 flex items-center justify-between gap-2 text-[11px]">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-[#2DD4BF] truncate">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] shrink-0"></span>
+                <span>YouTube &middot; Durasi Penuh</span>
+            </span>
+            <button type="button" id="tombol-ukuran-youtube" class="px-2 py-0.5 rounded bg-white/[0.06] hover:bg-white/[0.12] text-[10px] font-semibold text-stone-300 hover:text-white transition-colors shrink-0">
+                <span id="label-ukuran-youtube">Kecilkan</span>
+            </button>
+        </div>
+        <div id="kotak-video-youtube" class="aspect-video w-full bg-black">
+            <div id="target-iframe-youtube" class="w-full h-full"></div>
+        </div>
+    </aside>
 
     <!-- DRAWER ANTREAN PUTAR -->
     <aside id="panel-antrean-putar" class="hidden fixed right-3 bottom-36 md:bottom-24 z-50 w-80 max-w-[calc(100vw-1.5rem)] max-h-80 rounded-2xl border border-white/15 bg-[#1B1B21]/95 backdrop-blur-lg shadow-2xl flex-col overflow-hidden" aria-label="Antrean putar">
@@ -510,27 +526,245 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
 
             const modalLogin        = document.getElementById('modal-wajib-login');
             const modalSampulLagu   = document.getElementById('modal-sampul-lagu');
-            const modalIkonKunci    = document.getElementById('modal-ikon-kunci');
-            const namaLaguTerkunci  = document.getElementById('nama-lagu-terkunci');
-            const tautanModalMasuk  = document.getElementById('tautan-modal-masuk');
-            const tautanModalDaftar = document.getElementById('tautan-modal-daftar');
-            const tombolTutupModal  = document.getElementById('tombol-tutup-modal-login');
-            const wadahToast        = document.getElementById('wadah-toast');
+            const modalIkonKunci      = document.getElementById('modal-ikon-kunci');
+            const namaLaguTerkunci    = document.getElementById('nama-lagu-terkunci');
+            const tautanModalMasuk    = document.getElementById('tautan-modal-masuk');
+            const tautanModalDaftar   = document.getElementById('tautan-modal-daftar');
+            const tombolTutupModal    = document.getElementById('tombol-tutup-modal-login');
+            const wadahToast          = document.getElementById('wadah-toast');
+
+            const wadahPemutarYoutube = document.getElementById('wadah-pemutar-youtube');
+            const tombolUkuranYoutube = document.getElementById('tombol-ukuran-youtube');
+            const labelUkuranYoutube  = document.getElementById('label-ukuran-youtube');
 
             let antreanLagu         = [];
             let indeksAntreanAktif  = -1;
             let trackIdSedangAktif  = null;
             let modeAcakAktif       = false;
             let modeUlangiAktif     = false;
-            let dataAudioAktif      = { durationMs: 0, isPreviewAudio: false, sourceType: '' };
+            let dataAudioAktif      = { durationMs: 0, isPreviewAudio: false, sourceType: '', playbackProvider: '' };
             let kontrolerPjax       = null;
             let mediaSessionTerpasang = false;
+
+            let modePemutarAktif    = 'audio';
+            let pemutarYoutube      = null;
+            let promisiApiYoutube   = null;
+            let timerProgresYoutube = null;
+            let fallbackAudioAktif  = '';
+            let ytSedangBisu        = false;
+            let ytUkuranRingkas     = false;
+            let targetVideoBerikutnya = '';
 
             const volumeTersimpan   = parseFloat(localStorage.getItem('belakanglayar_volume') || '0.8');
             let volumeTerakhir      = Number.isFinite(volumeTersimpan) ? Math.max(0, Math.min(1, volumeTersimpan)) : 0.8;
             elemenAudio.volume      = volumeTerakhir;
             sliderVolume.value      = volumeTerakhir;
             aturPersenSlider(sliderVolume, volumeTerakhir * 100);
+
+            if (tombolUkuranYoutube && wadahPemutarYoutube && labelUkuranYoutube) {
+                tombolUkuranYoutube.addEventListener('click', function () {
+                    ytUkuranRingkas = !ytUkuranRingkas;
+                    wadahPemutarYoutube.classList.toggle('w-64', !ytUkuranRingkas);
+                    wadahPemutarYoutube.classList.toggle('w-[200px]', ytUkuranRingkas);
+                    labelUkuranYoutube.textContent = ytUkuranRingkas ? 'Besarkan' : 'Kecilkan';
+                });
+            }
+
+            function pastikanApiYoutubeSiap() {
+                if (window.YT && typeof window.YT.Player === 'function') {
+                    return Promise.resolve();
+                }
+                if (promisiApiYoutube) {
+                    return promisiApiYoutube;
+                }
+
+                promisiApiYoutube = new Promise(function (resolve, reject) {
+                    const callbackLama = window.onYouTubeIframeAPIReady;
+                    window.onYouTubeIframeAPIReady = function () {
+                        if (typeof callbackLama === 'function') {
+                            callbackLama();
+                        }
+                        resolve();
+                    };
+
+                    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+                        const skrip   = document.createElement('script');
+                        skrip.src     = 'https://www.youtube.com/iframe_api';
+                        skrip.async   = true;
+                        skrip.onerror = function () {
+                            promisiApiYoutube = null;
+                            reject(new Error('Gagal memuat YouTube IFrame API.'));
+                        };
+                        document.head.appendChild(skrip);
+                    }
+                });
+
+                return promisiApiYoutube;
+            }
+
+            function hentikanTimerYoutube() {
+                if (timerProgresYoutube !== null) {
+                    clearInterval(timerProgresYoutube);
+                    timerProgresYoutube = null;
+                }
+            }
+
+            function hentikanPemutarYoutube() {
+                hentikanTimerYoutube();
+                if (pemutarYoutube && typeof pemutarYoutube.pauseVideo === 'function') {
+                    try {
+                        pemutarYoutube.pauseVideo();
+                    } catch (err) {
+                        // Abaikan jika iframe belum siap
+                    }
+                }
+                if (wadahPemutarYoutube) {
+                    wadahPemutarYoutube.classList.add('hidden');
+                }
+            }
+
+            function mulaiTimerProgresYoutube() {
+                hentikanTimerYoutube();
+                timerProgresYoutube = setInterval(function () {
+                    if (modePemutarAktif !== 'youtube' || !pemutarYoutube || typeof pemutarYoutube.getDuration !== 'function') {
+                        return;
+                    }
+                    const durasi = pemutarYoutube.getDuration();
+                    const posisi = pemutarYoutube.getCurrentTime();
+                    if (!Number.isFinite(durasi) || durasi <= 0) {
+                        return;
+                    }
+                    const persen = Math.max(0, Math.min(100, (posisi / durasi) * 100));
+                    sliderProgres.value = persen.toFixed(1);
+                    aturPersenSlider(sliderProgres, persen);
+                    teksWaktuBerjalan.textContent = formatMenitDetik(posisi);
+                    teksWaktuTotal.textContent    = formatMenitDetik(durasi);
+                }, 500);
+            }
+
+            function apakahSedangMain() {
+                if (modePemutarAktif === 'youtube') {
+                    return Boolean(
+                        pemutarYoutube
+                        && typeof pemutarYoutube.getPlayerState === 'function'
+                        && pemutarYoutube.getPlayerState() === 1
+                    );
+                }
+                return !elemenAudio.paused && elemenAudio.src !== '';
+            }
+
+            function putarAtauJedaAktif() {
+                if (modePemutarAktif === 'youtube') {
+                    if (!pemutarYoutube || typeof pemutarYoutube.getPlayerState !== 'function') {
+                        return;
+                    }
+                    if (pemutarYoutube.getPlayerState() === 1) {
+                        pemutarYoutube.pauseVideo();
+                    } else {
+                        pemutarYoutube.playVideo();
+                    }
+                    return;
+                }
+
+                if (!elemenAudio.src) {
+                    return;
+                }
+                if (elemenAudio.paused) {
+                    elemenAudio.play();
+                } else {
+                    elemenAudio.pause();
+                }
+            }
+
+            async function muatDanPutarYoutube(videoId, urlCadangan, judulLagu) {
+                elemenAudio.pause();
+                modePemutarAktif      = 'youtube';
+                fallbackAudioAktif    = urlCadangan || '';
+                targetVideoBerikutnya = videoId;
+
+                if (wadahPemutarYoutube) {
+                    wadahPemutarYoutube.classList.remove('hidden');
+                }
+
+                await pastikanApiYoutubeSiap();
+
+                if (pemutarYoutube && typeof pemutarYoutube.loadVideoById === 'function') {
+                    pemutarYoutube.loadVideoById(videoId);
+                    mulaiTimerProgresYoutube();
+                    return;
+                }
+
+                pemutarYoutube = new window.YT.Player('target-iframe-youtube', {
+                    width: '100%',
+                    height: '100%',
+                    videoId: videoId,
+                    playerVars: {
+                        autoplay: 1,
+                        controls: 1,
+                        modestbranding: 1,
+                        rel: 0,
+                        playsinline: 1,
+                        origin: window.location.origin,
+                    },
+                    events: {
+                        onReady: function (ev) {
+                            ev.target.setVolume(Math.round(volumeTerakhir * 100));
+                            if (ytSedangBisu) {
+                                ev.target.mute();
+                            }
+                            if (targetVideoBerikutnya && targetVideoBerikutnya !== videoId && typeof ev.target.loadVideoById === 'function') {
+                                ev.target.loadVideoById(targetVideoBerikutnya);
+                            } else {
+                                ev.target.playVideo();
+                            }
+                            mulaiTimerProgresYoutube();
+                        },
+                        onStateChange: function (ev) {
+                            if (modePemutarAktif !== 'youtube') {
+                                return;
+                            }
+                            if (ev.data === window.YT.PlayerState.PLAYING) {
+                                sinkronkanIkonPlayPause(true);
+                                perbaruiLencanaDurasiAudio();
+                            } else if (ev.data === window.YT.PlayerState.PAUSED || ev.data === window.YT.PlayerState.BUFFERING) {
+                                if (ev.data === window.YT.PlayerState.PAUSED) {
+                                    sinkronkanIkonPlayPause(false);
+                                }
+                            } else if (ev.data === window.YT.PlayerState.ENDED) {
+                                if (modeUlangiAktif) {
+                                    ev.target.seekTo(0, true);
+                                    ev.target.playVideo();
+                                    return;
+                                }
+                                const selanjutnya = pilihIndeksBerikutnya();
+                                if (selanjutnya >= 0) {
+                                    indeksAntreanAktif = selanjutnya;
+                                    putarItemSoundtrack(antreanLagu[indeksAntreanAktif]);
+                                } else {
+                                    sinkronkanIkonPlayPause(false);
+                                }
+                            }
+                        },
+                        onError: function () {
+                            if (fallbackAudioAktif !== '') {
+                                hentikanPemutarYoutube();
+                                modePemutarAktif = 'audio';
+                                dataAudioAktif.isPreviewAudio = true;
+                                dataAudioAktif.sourceType = 'ITUNES_PREVIEW_30S';
+                                elemenAudio.src = fallbackAudioAktif;
+                                elemenAudio.play().catch(function () {
+                                    window.tampilkanToast('Video YouTube tidak tersedia dan pratinjau audio gagal dimuat.', 'error');
+                                });
+                                perbaruiLencanaDurasiAudio();
+                                window.tampilkanToast('Mengalihkan ke pratinjau audio cadangan untuk ' + (judulLagu || 'trek ini') + '.');
+                            } else {
+                                window.tampilkanToast('Video YouTube tidak dapat diputar di embed.', 'error');
+                                sinkronkanIkonPlayPause(false);
+                            }
+                        },
+                    },
+                });
+            }
 
             window.tampilkanToast = function (pesan, tipe) {
                 const warnaBatas = tipe === 'error' ? 'border-[#E05A33]/60' : 'border-[#F59E0B]/50';
@@ -708,8 +942,29 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                     return;
                 }
 
-                const durasiAktualDetik   = Number.isFinite(elemenAudio.duration) ? elemenAudio.duration : 0;
                 const durasiMetadataDetik = dataAudioAktif.durationMs > 0 ? dataAudioAktif.durationMs / 1000 : 0;
+                const infoStatusDetail    = document.getElementById('status-pemutaran-detail');
+                const tombolAktifDetail   = infoStatusDetail
+                    ? document.querySelector('.tombol-putar-soundtrack[data-track-id="' + String(trackIdSedangAktif) + '"]')
+                    : null;
+
+                if (modePemutarAktif === 'youtube') {
+                    const durYt = (pemutarYoutube && typeof pemutarYoutube.getDuration === 'function')
+                        ? pemutarYoutube.getDuration()
+                        : durasiMetadataDetik;
+                    lencanaSumberAudio.textContent = 'Audio Penuh · YouTube';
+                    lencanaSumberAudio.title       = 'Memutar trek durasi penuh secara legal melalui pemutar resmi YouTube.';
+                    lencanaSumberAudio.className   = 'shrink-0 px-1.5 py-0.5 rounded bg-[#2DD4BF]/15 text-[10px] font-semibold text-[#2DD4BF] tabular-nums';
+                    lencanaSumberAudio.classList.remove('hidden');
+
+                    if (infoStatusDetail && tombolAktifDetail) {
+                        const labelDurasi = durYt > 0 ? formatMenitDetik(durYt) : '-';
+                        infoStatusDetail.textContent = 'Sedang memutar audio penuh (' + labelDurasi + ') via pemutar resmi YouTube — tercatat ke riwayat putar akun Anda.';
+                    }
+                    return;
+                }
+
+                const durasiAktualDetik = Number.isFinite(elemenAudio.duration) ? elemenAudio.duration : 0;
 
                 if (durasiAktualDetik <= 0) {
                     if (dataAudioAktif.isPreviewAudio) {
@@ -725,11 +980,6 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 // Bandingkan durasi file aktual dengan durasi metadata penuh (player tidak pernah memotong durasi)
                 const adalahPratinjau = dataAudioAktif.isPreviewAudio
                     || (durasiMetadataDetik > 45 && durasiAktualDetik < durasiMetadataDetik * 0.75);
-
-                const infoStatusDetail = document.getElementById('status-pemutaran-detail');
-                const tombolAktifDetail = infoStatusDetail
-                    ? document.querySelector('.tombol-putar-soundtrack[data-track-id="' + String(trackIdSedangAktif) + '"]')
-                    : null;
 
                 if (adalahPratinjau) {
                     const teksAsli = durasiMetadataDetik > 0 ? ' / ' + formatMenitDetik(durasiMetadataDetik) : '';
@@ -770,12 +1020,14 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                     if (!mediaSessionTerpasang) {
                         mediaSessionTerpasang = true;
                         navigator.mediaSession.setActionHandler('play', function () {
-                            if (elemenAudio.src) {
-                                elemenAudio.play();
+                            if (!apakahSedangMain()) {
+                                putarAtauJedaAktif();
                             }
                         });
                         navigator.mediaSession.setActionHandler('pause', function () {
-                            elemenAudio.pause();
+                            if (apakahSedangMain()) {
+                                putarAtauJedaAktif();
+                            }
                         });
                         navigator.mediaSession.setActionHandler('previoustrack', function () {
                             if (indeksAntreanAktif > 0) {
@@ -813,16 +1065,20 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                     }
 
                     const hasil = await respons.json();
-                    if (!respons.ok || !hasil.data || !hasil.data.audio_url) {
-                        window.tampilkanToast(hasil.message || 'Audio soundtrack tidak tersedia.', 'error');
+                    const pakaiYoutube = hasil && hasil.data && hasil.data.playback_provider === 'YOUTUBE' && hasil.data.youtube_video_id;
+                    const punyaAudioDirect = hasil && hasil.data && hasil.data.audio_url;
+
+                    if (!respons.ok || (!pakaiYoutube && !punyaAudioDirect)) {
+                        window.tampilkanToast((hasil && hasil.message) || 'Audio soundtrack tidak tersedia.', 'error');
                         return;
                     }
 
-                    trackIdSedangAktif      = item.trackId;
+                    trackIdSedangAktif = item.trackId;
                     dataAudioAktif = {
                         durationMs: Number(hasil.data.duration_ms || 0),
                         isPreviewAudio: Boolean(hasil.data.is_preview_audio),
                         sourceType: hasil.data.audio_source_type || '',
+                        playbackProvider: hasil.data.playback_provider || '',
                     };
 
                     const judulFinal         = hasil.data.track_title || item.judul;
@@ -843,29 +1099,28 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                     sliderProgres.disabled   = false;
                     perbaruiTombolAntrean();
                     renderDaftarAntrean();
-                    perbaruiLencanaDurasiAudio();
                     perbaruiMediaSession(item, judulFinal);
 
-                    elemenAudio.src = hasil.data.audio_url;
-                    await elemenAudio.play();
-                    sinkronkanIkonPlayPause(true);
-                    perbaruiLencanaDurasiAudio();
+                    if (pakaiYoutube) {
+                        await muatDanPutarYoutube(hasil.data.youtube_video_id, hasil.data.audio_url || '', judulFinal);
+                        sinkronkanIkonPlayPause(true);
+                        perbaruiLencanaDurasiAudio();
+                    } else {
+                        hentikanPemutarYoutube();
+                        modePemutarAktif = 'audio';
+                        perbaruiLencanaDurasiAudio();
+                        elemenAudio.src = hasil.data.audio_url;
+                        await elemenAudio.play();
+                        sinkronkanIkonPlayPause(true);
+                        perbaruiLencanaDurasiAudio();
+                    }
                 } catch (err) {
                     window.tampilkanToast('Gagal memutar audio. Periksa koneksi server API.', 'error');
                 }
             }
 
             // Kontrol pemutar & antrean
-            tombolPlayPause.addEventListener('click', function () {
-                if (!elemenAudio.src) {
-                    return;
-                }
-                if (elemenAudio.paused) {
-                    elemenAudio.play();
-                } else {
-                    elemenAudio.pause();
-                }
-            });
+            tombolPlayPause.addEventListener('click', putarAtauJedaAktif);
 
             tombolSebelumnya.addEventListener('click', function () {
                 if (indeksAntreanAktif > 0) {
@@ -956,10 +1211,20 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             });
 
             sliderProgres.addEventListener('input', function () {
+                const persen = parseFloat(sliderProgres.value);
+                if (modePemutarAktif === 'youtube') {
+                    if (pemutarYoutube && typeof pemutarYoutube.getDuration === 'function') {
+                        const durasiYt = pemutarYoutube.getDuration();
+                        if (Number.isFinite(durasiYt) && durasiYt > 0) {
+                            pemutarYoutube.seekTo((persen / 100) * durasiYt, true);
+                            aturPersenSlider(sliderProgres, persen);
+                        }
+                    }
+                    return;
+                }
                 if (!Number.isFinite(elemenAudio.duration) || elemenAudio.duration <= 0) {
                     return;
                 }
-                const persen = parseFloat(sliderProgres.value);
                 elemenAudio.currentTime = (persen / 100) * elemenAudio.duration;
                 aturPersenSlider(sliderProgres, persen);
             });
@@ -968,6 +1233,15 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 const vol = parseFloat(sliderVolume.value);
                 elemenAudio.volume = vol;
                 elemenAudio.muted  = vol === 0;
+                ytSedangBisu       = vol === 0;
+                if (pemutarYoutube && typeof pemutarYoutube.setVolume === 'function') {
+                    if (vol === 0) {
+                        pemutarYoutube.mute();
+                    } else {
+                        pemutarYoutube.unMute();
+                        pemutarYoutube.setVolume(Math.round(vol * 100));
+                    }
+                }
                 if (vol > 0) {
                     volumeTerakhir = vol;
                     localStorage.setItem('belakanglayar_volume', String(vol));
@@ -978,15 +1252,24 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             });
 
             function toggleBisu() {
-                if (elemenAudio.muted || elemenAudio.volume === 0) {
+                if (elemenAudio.muted || ytSedangBisu || elemenAudio.volume === 0) {
                     elemenAudio.muted  = false;
+                    ytSedangBisu       = false;
                     elemenAudio.volume = volumeTerakhir;
+                    if (pemutarYoutube && typeof pemutarYoutube.unMute === 'function') {
+                        pemutarYoutube.unMute();
+                        pemutarYoutube.setVolume(Math.round(volumeTerakhir * 100));
+                    }
                     sliderVolume.value = volumeTerakhir;
                     aturPersenSlider(sliderVolume, volumeTerakhir * 100);
                     ikonSuaraAktif.classList.remove('hidden');
                     ikonSuaraBisu.classList.add('hidden');
                 } else {
                     elemenAudio.muted  = true;
+                    ytSedangBisu       = true;
+                    if (pemutarYoutube && typeof pemutarYoutube.mute === 'function') {
+                        pemutarYoutube.mute();
+                    }
                     sliderVolume.value = 0;
                     aturPersenSlider(sliderVolume, 0);
                     ikonSuaraAktif.classList.add('hidden');
@@ -1032,13 +1315,9 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) {
                     return;
                 }
-                if (e.code === 'Space' && elemenAudio.src) {
+                if (e.code === 'Space' && trackIdSedangAktif !== null) {
                     e.preventDefault();
-                    if (elemenAudio.paused) {
-                        elemenAudio.play();
-                    } else {
-                        elemenAudio.pause();
-                    }
+                    putarAtauJedaAktif();
                 } else if (e.key === 'm' || e.key === 'M') {
                     toggleBisu();
                 }
@@ -1333,7 +1612,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                         susunAntreanDariHalaman();
                     }
 
-                    perbaruiSorotanBarisAktif(!elemenAudio.paused && elemenAudio.src !== '');
+                    perbaruiSorotanBarisAktif(apakahSedangMain());
                     perbaruiLencanaDurasiAudio();
                     if (typeof window.inisialisasiPencarianMitraBelakangLayar === 'function') {
                         window.inisialisasiPencarianMitraBelakangLayar();

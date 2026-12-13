@@ -19,7 +19,7 @@ class Soundtrack extends BaseController
         $detailLagu  = $respons['isi']['data'];
         $laguTerkait = [];
 
-        // Muat soundtrack lain dari karya yang sama agar dapat diputar berurutan tanpa media_works
+        // Muat soundtrack lain dari karya yang sama melalui pasangan mitra
         if (! empty($detailLagu['partner_source']) && ! empty($detailLagu['partner_media_id'])) {
             $responsKarya = $klienApi->ambilGet('/soundtracks', [
                 'partner_source'   => $detailLagu['partner_source'],
@@ -28,15 +28,6 @@ class Soundtrack extends BaseController
                 'limit'            => 30,
             ]);
             $semuaTrek = $responsKarya['isi']['data'] ?? [];
-
-            foreach ($semuaTrek as $trek) {
-                if ((int) ($trek['track_id'] ?? 0) !== (int) $detailLagu['track_id']) {
-                    $laguTerkait[] = $trek;
-                }
-            }
-        } elseif (! empty($detailLagu['work_id'])) {
-            $responsKarya = $klienApi->ambilGet('/works/' . (int) $detailLagu['work_id']);
-            $semuaTrek    = $responsKarya['isi']['data']['soundtracks'] ?? [];
 
             foreach ($semuaTrek as $trek) {
                 if ((int) ($trek['track_id'] ?? 0) !== (int) $detailLagu['track_id']) {

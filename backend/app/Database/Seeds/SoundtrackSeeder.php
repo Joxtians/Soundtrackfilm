@@ -32,6 +32,9 @@ class SoundtrackSeeder extends BaseSoundtrackSeeder
             'scene_timestamp',
             'scene_context',
             'is_audio_gated',
+            'youtube_video_id',
+            'playback_provider',
+            'is_full_version',
             'source_name',
             'source_url',
             'created_at',
@@ -43,9 +46,22 @@ class SoundtrackSeeder extends BaseSoundtrackSeeder
             'soundtracks',
             $daftarKolom,
             'track_id',
-            ['is_audio_gated'],
+            ['is_audio_gated', 'is_full_version'],
             200,
-            ['media_type', 'partner_source', 'partner_media_id', 'media_title', 'release_year', 'country', 'poster_url', 'updated_at']
+            [
+                'media_type',
+                'partner_source',
+                'partner_media_id',
+                'media_title',
+                'release_year',
+                'country',
+                'poster_url',
+                'duration_ms',
+                'youtube_video_id',
+                'playback_provider',
+                'is_full_version',
+                'updated_at',
+            ]
         );
         $this->sinkronkanSequence('soundtracks', 'track_id', 'soundtracks_track_id_seq');
     }

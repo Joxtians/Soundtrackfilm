@@ -68,7 +68,7 @@ class SoundtrackController extends ResourceController
                 (string) $detailLagu['media_type'],
                 (string) $detailLagu['partner_media_id']
             ))
-            : (! empty($detailLagu['work_id']) ? count($modelSoundtrack->ambilSoundtrackBerdasarkanKarya((int) $detailLagu['work_id'])) : 1);
+            : 1;
 
         $detailLagu['media_work'] = [
             'work_id'          => $detailLagu['work_id'],
@@ -116,14 +116,12 @@ class SoundtrackController extends ResourceController
             return $this->failNotFound("Soundtrack dengan identitas ($kataKunciId) tidak ditemukan.");
         }
 
-        $urlAudio = trim((string) ($dataAudio['audio_url'] ?? ''));
-        if ($urlAudio === '') {
+        $idYoutube = trim((string) ($dataAudio['youtube_video_id'] ?? ''));
+        $urlAudio  = trim((string) ($dataAudio['audio_url'] ?? ''));
+
+        if ($idYoutube === '' && $urlAudio === '') {
             return $this->failNotFound('Audio untuk soundtrack ini belum tersedia.');
         }
-
-        // Tandai apakah sumber audio berasal dari pratinjau Apple iTunes (durasi fisik 30 detik)
-        $adalahPratinjauItunes = str_contains($urlAudio, 'audio-ssl.itunes.apple.com')
-            || str_contains($urlAudio, 'AudioPreview');
 
         // Catat aktivitas pemutaran ke tabel audio_play_logs
         $modelLogPutar = new AudioPlayLogModel();
@@ -131,6 +129,33 @@ class SoundtrackController extends ResourceController
             (int) $penggunaAktif['user_id'],
             (int) $dataAudio['track_id']
         );
+
+        // Prioritaskan pemutar resmi YouTube (durasi penuh legal) jika ID YouTube terverifikasi tersedia
+        if ($idYoutube !== '') {
+            return $this->respond([
+                'status'  => 200,
+                'message' => 'Akses pemutar soundtrack durasi penuh diberikan.',
+                'data'    => [
+                    'track_id'          => (int) $dataAudio['track_id'],
+                    'slug'              => $dataAudio['slug'],
+                    'track_title'       => $dataAudio['track_title'],
+                    'duration_ms'       => $dataAudio['duration_ms'],
+                    'playback_provider' => 'YOUTUBE',
+                    'youtube_video_id'  => $idYoutube,
+                    'is_full_version'   => true,
+                    'audio_url'         => $urlAudio !== '' ? $urlAudio : null,
+                    'audio_mime_type'   => $dataAudio['audio_mime_type'] ?? 'audio/mp4',
+                    'is_preview_audio'  => false,
+                    'audio_source_type' => 'YOUTUBE_FULL',
+                    'play_id'           => $catatanPutar['play_id'],
+                    'played_at'         => $catatanPutar['played_at'],
+                ],
+            ]);
+        }
+
+        // Fallback ke audio_url langsung bila ID YouTube belum tersedia
+        $adalahPratinjauItunes = str_contains($urlAudio, 'audio-ssl.itunes.apple.com')
+            || str_contains($urlAudio, 'AudioPreview');
 
         return $this->respond([
             'status'  => 200,
@@ -140,6 +165,9 @@ class SoundtrackController extends ResourceController
                 'slug'              => $dataAudio['slug'],
                 'track_title'       => $dataAudio['track_title'],
                 'duration_ms'       => $dataAudio['duration_ms'],
+                'playback_provider' => $adalahPratinjauItunes ? 'ITUNES_PREVIEW' : 'SELF_HOSTED',
+                'youtube_video_id'  => null,
+                'is_full_version'   => ! $adalahPratinjauItunes,
                 'audio_url'         => $urlAudio,
                 'audio_mime_type'   => $dataAudio['audio_mime_type'] ?? 'audio/mp4',
                 'is_preview_audio'  => $adalahPratinjauItunes,

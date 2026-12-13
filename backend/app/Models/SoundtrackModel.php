@@ -35,6 +35,9 @@ class SoundtrackModel extends Model
         'scene_timestamp',
         'scene_context',
         'is_audio_gated',
+        'youtube_video_id',
+        'playback_provider',
+        'is_full_version',
         'source_name',
         'source_url',
     ];
@@ -98,12 +101,12 @@ class SoundtrackModel extends Model
     }
 
     /**
-     * Mengambil URL dan tipe MIME audio langsung dari tabel soundtracks khusus endpoint terproteksi.
+     * Mengambil URL, ID YouTube, dan tipe MIME audio langsung dari tabel soundtracks khusus endpoint terproteksi.
      */
     public function ambilDataAudioTerproteksi(string $slugAtauId): ?array
     {
         $pembuatQuery = $this->db->table('soundtracks s')
-            ->select('s.track_id, s.slug, s.track_title, s.duration_ms, s.audio_url, s.audio_mime_type, s.is_audio_gated');
+            ->select('s.track_id, s.slug, s.track_title, s.duration_ms, s.audio_url, s.audio_mime_type, s.youtube_video_id, s.playback_provider, s.is_full_version, s.is_audio_gated');
 
         if (ctype_digit($slugAtauId)) {
             $pembuatQuery->where('s.track_id', (int) $slugAtauId);
@@ -116,31 +119,12 @@ class SoundtrackModel extends Model
             return null;
         }
 
-        $baris['track_id']       = (int) $baris['track_id'];
-        $baris['duration_ms']    = $baris['duration_ms'] !== null ? (int) $baris['duration_ms'] : null;
-        $baris['is_audio_gated'] = $this->konversiBooleanPostgres($baris['is_audio_gated']);
+        $baris['track_id']        = (int) $baris['track_id'];
+        $baris['duration_ms']     = $baris['duration_ms'] !== null ? (int) $baris['duration_ms'] : null;
+        $baris['is_audio_gated']  = $this->konversiBooleanPostgres($baris['is_audio_gated']);
+        $baris['is_full_version'] = $this->konversiBooleanPostgres($baris['is_full_version'] ?? false);
 
         return $baris;
-    }
-
-    /**
-     * Mengambil daftar soundtrack untuk satu karya dari view publik aman.
-     */
-    public function ambilSoundtrackBerdasarkanKarya(int $workId): array
-    {
-        $daftarBaris = $this->db->table('v_soundtracks_detail vsd')
-            ->where('vsd.work_id', $workId)
-            ->orderBy('vsd.sequence_number', 'ASC')
-            ->orderBy('vsd.track_id', 'ASC')
-            ->get()
-            ->getResultArray();
-
-        $hasil = [];
-        foreach ($daftarBaris as $baris) {
-            $hasil[] = $this->rapikanBarisPublik($baris);
-        }
-
-        return $hasil;
     }
 
     /**
@@ -194,37 +178,6 @@ class SoundtrackModel extends Model
         }
 
         return $petaJumlah;
-    }
-
-    /**
-     * Mengambil ringkasan metadata karya dan mitra dari tabel soundtracks berdasarkan work_id.
-     */
-    public function ambilInfoKaryaDariWorkId(int $workId): ?array
-    {
-        $baris = $this->db->table('soundtracks s')
-            ->select('s.work_id, s.media_type, s.partner_source, s.partner_media_id, s.media_title, s.release_year, s.country, s.poster_url, (SELECT COUNT(*) FROM soundtracks s2 WHERE s2.work_id = s.work_id) AS total_tracks')
-            ->where('s.work_id', $workId)
-            ->orderBy('s.track_id', 'ASC')
-            ->limit(1)
-            ->get()
-            ->getRowArray();
-
-        if (! $baris) {
-            return null;
-        }
-
-        return [
-            'work_id'          => (int) $baris['work_id'],
-            'media_type'       => $baris['media_type'],
-            'partner_source'   => $baris['partner_source'],
-            'partner_media_id' => $baris['partner_media_id'],
-            'title'            => $baris['media_title'],
-            'media_title'      => $baris['media_title'],
-            'release_year'     => $baris['release_year'] !== null ? (int) $baris['release_year'] : null,
-            'country'          => $baris['country'],
-            'poster_url'       => $baris['poster_url'],
-            'total_tracks'     => (int) ($baris['total_tracks'] ?? 0),
-        ];
     }
 
     /**
@@ -293,15 +246,16 @@ class SoundtrackModel extends Model
      */
     private function rapikanBarisPublik(array $baris): array
     {
-        // Pastikan kolom sensitif tidak pernah ada di payload publik
-        unset($baris['audio_url'], $baris['preview_url']);
+        // Pastikan kolom audio/video sensitif tidak pernah ada di payload publik
+        unset($baris['audio_url'], $baris['preview_url'], $baris['youtube_video_id']);
 
-        $baris['work_id']         = (int) $baris['work_id'];
+        $baris['work_id']         = $baris['work_id'] !== null ? (int) $baris['work_id'] : null;
         $baris['track_id']        = (int) $baris['track_id'];
         $baris['release_year']    = $baris['release_year'] !== null ? (int) $baris['release_year'] : null;
         $baris['sequence_number'] = $baris['sequence_number'] !== null ? (int) $baris['sequence_number'] : null;
         $baris['duration_ms']     = $baris['duration_ms'] !== null ? (int) $baris['duration_ms'] : null;
         $baris['is_audio_gated']  = $this->konversiBooleanPostgres($baris['is_audio_gated'] ?? true);
+        $baris['is_full_version'] = $this->konversiBooleanPostgres($baris['is_full_version'] ?? false);
         $baris['has_full_audio']  = $this->konversiBooleanPostgres($baris['has_full_audio'] ?? false);
 
         // Decode kolom jsonb artists_json dari PostgreSQL menjadi array PHP
