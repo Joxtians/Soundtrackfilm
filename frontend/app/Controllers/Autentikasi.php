@@ -9,7 +9,7 @@ class Autentikasi extends BaseController
     public function formMasuk()
     {
         if ($this->session->get('access_token')) {
-            return redirect()->to('/profil');
+            return redirect()->to($this->ruteDashboardSesuaiPeran());
         }
 
         $tujuanKembali = $this->bersihkanTujuanKembali((string) ($this->request->getGet('kembali') ?? ''));
@@ -17,6 +17,7 @@ class Autentikasi extends BaseController
         return view('autentikasi/masuk', [
             'judulHalaman'  => 'Masuk ke Akun',
             'tujuanKembali' => $tujuanKembali,
+            'trekSorotan'   => $this->ambilSatuTrekSorotan(),
         ]);
     }
 
@@ -42,20 +43,23 @@ class Autentikasi extends BaseController
                 ->with('kesalahan', is_array($pesanError) ? implode(' ', $pesanError) : $pesanError);
         }
 
+        $penggunaLogin = $respons['isi']['user'] ?? [];
         $this->session->set([
-            'pengguna'      => $respons['isi']['user'] ?? [],
+            'pengguna'      => $penggunaLogin,
             'access_token'  => $respons['isi']['access_token'],
             'refresh_token' => $respons['isi']['refresh_token'] ?? '',
         ]);
 
-        return redirect()->to($tujuanKembali !== '' ? $tujuanKembali : '/')
-            ->with('sukses', 'Berhasil masuk. Pemutar audio kini aktif untuk akun Anda.');
+        $tujuanAkhir = $tujuanKembali !== '' ? $tujuanKembali : $this->ruteDashboardSesuaiPeran($penggunaLogin);
+
+        return redirect()->to($tujuanAkhir)
+            ->with('sukses', 'Berhasil masuk. Pemutar audio penuh kini aktif untuk akun Anda.');
     }
 
     public function formDaftar()
     {
         if ($this->session->get('access_token')) {
-            return redirect()->to('/profil');
+            return redirect()->to($this->ruteDashboardSesuaiPeran());
         }
 
         $tujuanKembali = $this->bersihkanTujuanKembali((string) ($this->request->getGet('kembali') ?? ''));
@@ -63,6 +67,7 @@ class Autentikasi extends BaseController
         return view('autentikasi/daftar', [
             'judulHalaman'  => 'Daftar Akun Baru',
             'tujuanKembali' => $tujuanKembali,
+            'trekSorotan'   => $this->ambilSatuTrekSorotan(),
         ]);
     }
 
@@ -109,8 +114,8 @@ class Autentikasi extends BaseController
             'refresh_token' => $respons['isi']['refresh_token'] ?? '',
         ]);
 
-        return redirect()->to($tujuanKembali !== '' ? $tujuanKembali : '/')
-            ->with('sukses', 'Akun berhasil dibuat. Anda sekarang dapat memutar audio soundtrack.');
+        return redirect()->to($tujuanKembali !== '' ? $tujuanKembali : '/dashboard')
+            ->with('sukses', 'Akun berhasil dibuat. Anda sekarang dapat memutar audio soundtrack durasi penuh.');
     }
 
     public function keluar()
@@ -166,5 +171,27 @@ class Autentikasi extends BaseController
         }
 
         return str_starts_with($tujuan, '/') ? $tujuan : '/' . $tujuan;
+    }
+
+    /**
+     * Menentukan tujuan dashboard default berdasarkan peran pengguna (ADMIN atau USER).
+     */
+    private function ruteDashboardSesuaiPeran(?array $pengguna = null): string
+    {
+        $dataUser = $pengguna ?? ($this->session->get('pengguna') ?? []);
+        $peran    = strtoupper(trim((string) ($dataUser['role'] ?? 'USER')));
+
+        return $peran === 'ADMIN' ? '/admin' : '/dashboard';
+    }
+
+    /**
+     * Mengambil satu contoh soundtrack aktif untuk panel atmosfer halaman autentikasi.
+     */
+    private function ambilSatuTrekSorotan(): ?array
+    {
+        $klienApi = new KlienApiSoundtrack();
+        $respons  = $klienApi->ambilGet('/soundtracks', ['has_audio' => 'true', 'limit' => 1, 'page' => 1], 6);
+
+        return $respons['isi']['data'][0] ?? null;
     }
 }

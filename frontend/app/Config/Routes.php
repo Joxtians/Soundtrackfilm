@@ -51,8 +51,26 @@ $routes->post('register', 'Autentikasi::prosesDaftar');
 $routes->post('keluar', 'Autentikasi::keluar');
 $routes->post('logout', 'Autentikasi::keluar');
 
-$routes->get('profil', 'Autentikasi::profil');
-$routes->get('profile', 'Autentikasi::profil');
+$routes->get('profil', 'DashboardUser::index');
+$routes->get('profile', 'DashboardUser::index');
+$routes->get('dashboard', 'DashboardUser::index');
+$routes->post('dashboard/profil', 'DashboardUser::perbaruiProfil');
+$routes->post('dashboard/sandi', 'DashboardUser::gantiSandi');
+
+// Panel Administrator (wajib login role ADMIN tunggal)
+$routes->get('admin', 'DashboardAdmin::index');
+$routes->get('admin/soundtrack', 'DashboardAdmin::soundtrack');
+$routes->get('admin/soundtrack/tambah', 'DashboardAdmin::formTambahSoundtrack');
+$routes->post('admin/soundtrack/simpan', 'DashboardAdmin::simpanSoundtrack');
+$routes->get('admin/soundtrack/edit/(:num)', 'DashboardAdmin::formEditSoundtrack/$1');
+$routes->post('admin/soundtrack/perbarui/(:num)', 'DashboardAdmin::perbaruiSoundtrack/$1');
+$routes->post('admin/soundtrack/hapus/(:num)', 'DashboardAdmin::hapusSoundtrack/$1');
+$routes->get('admin/pengguna', 'DashboardAdmin::pengguna');
+$routes->post('admin/pengguna/status/(:num)', 'DashboardAdmin::ubahStatusPengguna/$1');
+$routes->get('admin/log-putar', 'DashboardAdmin::logPutar');
+$routes->get('admin/akun', 'DashboardAdmin::akun');
+$routes->post('admin/akun/profil', 'DashboardAdmin::perbaruiProfilAdmin');
+$routes->post('admin/akun/sandi', 'DashboardAdmin::gantiSandiAdmin');
 
 // Endpoint internal pemutaran audio terproteksi (Gated Audio Player)
 $routes->get('putar-audio/(:segment)', 'Audio::putar/$1');

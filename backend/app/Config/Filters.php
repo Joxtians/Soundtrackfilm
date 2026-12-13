@@ -35,6 +35,7 @@ class Filters extends BaseFilters
         'pagecache'     => PageCache::class,
         'performance'   => PerformanceMetrics::class,
         'auth_api'      => \App\Filters\ApiAuthFilter::class,
+        'admin_api'     => \App\Filters\AdminApiFilter::class,
     ];
 
     /**

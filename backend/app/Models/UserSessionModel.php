@@ -101,4 +101,43 @@ class UserSessionModel extends Model
             ->where('revoked_at IS NULL', null, false)
             ->update(['revoked_at' => gmdate('Y-m-d H:i:sP')]);
     }
+
+    /**
+     * Menghitung jumlah sesi login aktif milik seorang pengguna.
+     */
+    public function hitungSesiAktifPengguna(int $userId): int
+    {
+        return (int) $this->db->table('user_sessions')
+            ->where('user_id', $userId)
+            ->where('revoked_at IS NULL', null, false)
+            ->where('expires_at > CURRENT_TIMESTAMP', null, false)
+            ->countAllResults();
+    }
+
+    /**
+     * Mencabut seluruh sesi perangkat lain milik pengguna ketika kata sandi diubah.
+     */
+    public function cabutSesiLainPengguna(int $userId, string $sessionIdSaatIni): void
+    {
+        $pembuatQuery = $this->db->table('user_sessions')
+            ->where('user_id', $userId)
+            ->where('revoked_at IS NULL', null, false);
+
+        if ($sessionIdSaatIni !== '') {
+            $pembuatQuery->where('session_id !=', $sessionIdSaatIni);
+        }
+
+        $pembuatQuery->update(['revoked_at' => gmdate('Y-m-d H:i:sP')]);
+    }
+
+    /**
+     * Mencabut seluruh sesi aktif milik pengguna (misalnya ketika akun dinonaktifkan admin).
+     */
+    public function cabutSemuaSesiPengguna(int $userId): void
+    {
+        $this->db->table('user_sessions')
+            ->where('user_id', $userId)
+            ->where('revoked_at IS NULL', null, false)
+            ->update(['revoked_at' => gmdate('Y-m-d H:i:sP')]);
+    }
 }

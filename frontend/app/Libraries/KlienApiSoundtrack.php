@@ -86,6 +86,54 @@ class KlienApiSoundtrack
     }
 
     /**
+     * Mengirim permintaan terautentikasi dengan metode POST/PUT/PATCH/DELETE dan auto-refresh token.
+     */
+    public function kirimDenganToken(string $metode, string $path, array $body = [], array $query = []): array
+    {
+        $sesi       = service('session');
+        $tokenAkses = (string) ($sesi->get('access_token') ?? '');
+
+        if ($tokenAkses === '') {
+            return [
+                'status_http' => 401,
+                'isi'         => ['status' => 401, 'message' => 'Wajib login untuk mengakses fitur ini.'],
+            ];
+        }
+
+        $metodeBersih = strtoupper(trim($metode));
+        $opsi         = [
+            'query'   => array_filter($query, static fn ($nilai) => $nilai !== null && $nilai !== ''),
+            'headers' => ['Authorization' => 'Bearer ' . $tokenAkses],
+        ];
+        if (! empty($body) || in_array($metodeBersih, ['POST', 'PUT', 'PATCH'], true)) {
+            $opsi['json'] = $body;
+        }
+
+        $respons = $this->kirimPermintaan($metodeBersih, $path, $opsi);
+
+        if ($respons['status_http'] === 401) {
+            $tokenRefresh = (string) ($sesi->get('refresh_token') ?? '');
+            if ($tokenRefresh !== '') {
+                $hasilRefresh = $this->kirimPost('/auth/refresh', ['refresh_token' => $tokenRefresh]);
+                if ($hasilRefresh['status_http'] === 200 && ! empty($hasilRefresh['isi']['access_token'])) {
+                    $sesi->set([
+                        'pengguna'      => $hasilRefresh['isi']['user'] ?? $sesi->get('pengguna'),
+                        'access_token'  => $hasilRefresh['isi']['access_token'],
+                        'refresh_token' => $hasilRefresh['isi']['refresh_token'] ?? $tokenRefresh,
+                    ]);
+
+                    $opsi['headers']['Authorization'] = 'Bearer ' . $hasilRefresh['isi']['access_token'];
+                    $respons = $this->kirimPermintaan($metodeBersih, $path, $opsi);
+                } else {
+                    $sesi->remove(['pengguna', 'access_token', 'refresh_token']);
+                }
+            }
+        }
+
+        return $respons;
+    }
+
+    /**
      * Mengeksekusi permintaan HTTP ke Backend API dan mengurai response JSON secara aman.
      */
     private function kirimPermintaan(string $metode, string $path, array $opsi = []): array

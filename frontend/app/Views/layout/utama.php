@@ -2,6 +2,7 @@
 $sesiAktif     = session();
 $penggunaLogin = $sesiAktif->get('pengguna');
 $sudahLogin    = ! empty($sesiAktif->get('access_token')) && is_array($penggunaLogin);
+$adalahAdmin   = $sudahLogin && strtoupper((string) ($penggunaLogin['role'] ?? '')) === 'ADMIN';
 $pathSekarang  = '/' . ltrim((string) uri_string(), '/');
 $queryString   = $_SERVER['QUERY_STRING'] ?? '';
 $urlKembali    = $pathSekarang . ($queryString !== '' ? '?' . $queryString : '');
@@ -119,11 +120,17 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
         <!-- Tombol Akun -->
         <div class="flex items-center gap-2 shrink-0">
             <?php if ($sudahLogin): ?>
-                <a href="<?= base_url('profil') ?>" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] hover:bg-white/[0.1] px-2.5 py-1 text-xs font-semibold text-white transition-colors">
-                    <span class="w-6 h-6 rounded-full bg-[#F59E0B] text-[#09090B] text-[11px] font-bold flex items-center justify-center">
+                <?php if ($adalahAdmin): ?>
+                    <a href="<?= base_url('admin') ?>" data-awalan-rute="/admin" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#E05A33]/40 bg-[#E05A33]/15 hover:bg-[#E05A33]/25 px-3 py-1 text-xs font-bold text-[#FDBA74] transition-colors">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#E05A33]"></span>
+                        <span>Panel Admin</span>
+                    </a>
+                <?php endif; ?>
+                <a href="<?= base_url($adalahAdmin ? 'admin/akun' : 'dashboard') ?>" class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] hover:bg-white/[0.1] px-2.5 py-1 text-xs font-semibold text-white transition-colors">
+                    <span class="w-6 h-6 rounded-full <?= $adalahAdmin ? 'bg-[#E05A33] text-white' : 'bg-[#F59E0B] text-[#09090B]' ?> text-[11px] font-bold flex items-center justify-center">
                         <?= esc(ambilInisialNama($penggunaLogin['full_name'] ?? $penggunaLogin['username'] ?? 'U')) ?>
                     </span>
-                    <span class="hidden sm:inline max-w-[110px] truncate pr-1"><?= esc($penggunaLogin['username'] ?? 'Profil') ?></span>
+                    <span class="hidden sm:inline max-w-[110px] truncate pr-1"><?= esc($penggunaLogin['username'] ?? 'Dashboard') ?></span>
                 </a>
                 <form method="post" action="<?= base_url('keluar') ?>" class="inline" data-tanpa-pjax="true">
                     <button type="submit" class="px-3 py-1.5 rounded-full text-xs font-semibold text-stone-400 hover:text-white hover:bg-white/[0.08] transition-colors">
@@ -245,13 +252,28 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 <div class="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3.5 text-xs">
                     <?php if ($sudahLogin): ?>
                         <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-[#2DD4BF] shrink-0"></span>
-                            <p class="font-semibold text-white truncate">Pemutar Aktif &middot; <?= esc($penggunaLogin['username'] ?? '-') ?></p>
+                            <span class="w-2 h-2 rounded-full <?= $adalahAdmin ? 'bg-[#E05A33]' : 'bg-[#2DD4BF]' ?> shrink-0"></span>
+                            <p class="font-semibold text-white truncate">
+                                <?= $adalahAdmin ? 'Admin' : 'Pemutar Aktif' ?> &middot; <?= esc($penggunaLogin['username'] ?? '-') ?>
+                            </p>
                         </div>
-                        <p class="mt-1.5 text-[11px] text-stone-400 leading-relaxed">Seluruh pemutaran tercatat otomatis ke riwayat akun.</p>
-                        <a href="<?= base_url('profil') ?>" class="mt-3 inline-flex items-center justify-center w-full px-3 py-1.5 rounded-lg bg-[#F59E0B]/15 hover:bg-[#F59E0B] text-[#FBBF24] hover:text-[#09090B] border border-[#F59E0B]/30 text-[11px] font-semibold transition-colors">
-                            Buka Riwayat Putar
-                        </a>
+                        <p class="mt-1.5 text-[11px] text-stone-400 leading-relaxed">
+                            <?= $adalahAdmin ? 'Kelola katalog soundtrack, pengguna, log putar, dan keamanan sandi.' : 'Riwayat pemutaran, statistik dengar, dan ubah sandi tersedia di dashboard.' ?>
+                        </p>
+                        <?php if ($adalahAdmin): ?>
+                            <div class="mt-3 grid grid-cols-2 gap-2">
+                                <a href="<?= base_url('admin') ?>" class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg bg-[#F59E0B] hover:bg-[#FBBF24] text-[#09090B] text-[11px] font-bold transition-colors">
+                                    Panel Admin
+                                </a>
+                                <a href="<?= base_url('admin/akun') ?>" class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-stone-200 border border-white/10 text-[11px] font-semibold transition-colors">
+                                    Akun &amp; Sandi
+                                </a>
+                            </div>
+                        <?php else: ?>
+                            <a href="<?= base_url('dashboard') ?>" class="mt-3 inline-flex items-center justify-center w-full px-3 py-1.5 rounded-lg bg-[#F59E0B]/15 hover:bg-[#F59E0B] text-[#FBBF24] hover:text-[#09090B] border border-[#F59E0B]/30 text-[11px] font-semibold transition-colors">
+                                Buka Dashboard Saya
+                            </a>
+                        <?php endif; ?>
                     <?php else: ?>
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0"></span>
@@ -421,9 +443,9 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             <span>Mitra</span>
         </a>
-        <a href="<?= base_url($sudahLogin ? 'profil' : 'masuk') ?>" data-awalan-rute="<?= $sudahLogin ? '/profil' : '/masuk' ?>" class="flex flex-col items-center gap-1 <?= str_starts_with($pathSekarang, '/profil') || str_starts_with($pathSekarang, '/masuk') ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
+        <a href="<?= base_url($sudahLogin ? ($adalahAdmin ? 'admin' : 'dashboard') : 'masuk') ?>" data-awalan-rute="<?= $sudahLogin ? ($adalahAdmin ? '/admin' : '/dashboard') : '/masuk' ?>" class="flex flex-col items-center gap-1 <?= str_starts_with($pathSekarang, '/profil') || str_starts_with($pathSekarang, '/dashboard') || str_starts_with($pathSekarang, '/admin') || str_starts_with($pathSekarang, '/masuk') ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/></svg>
-            <span><?= $sudahLogin ? 'Profil' : 'Masuk' ?></span>
+            <span><?= $sudahLogin ? ($adalahAdmin ? 'Admin' : 'Dashboard') : 'Masuk' ?></span>
         </a>
     </nav>
 
@@ -1323,8 +1345,50 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 }
             });
 
+            // Pratinjau thumbnail YouTube otomatis pada form admin soundtrack (aman PJAX)
+            document.addEventListener('input', function (e) {
+                const inputYt = e.target.closest('input[data-preview-yt]');
+                if (!inputYt) {
+                    return;
+                }
+                const imgId   = inputYt.getAttribute('data-preview-yt');
+                const imgEl   = document.getElementById(imgId);
+                const teksEl  = document.getElementById('teks-kosong-yt-admin');
+                const nilaiId = inputYt.value.trim();
+
+                if (imgEl && /^[a-zA-Z0-9_-]{11}$/.test(nilaiId)) {
+                    imgEl.src = 'https://i.ytimg.com/vi/' + nilaiId + '/hqdefault.jpg';
+                    imgEl.classList.remove('hidden');
+                    if (teksEl) {
+                        teksEl.classList.add('hidden');
+                    }
+                } else if (imgEl) {
+                    imgEl.classList.add('hidden');
+                    if (teksEl) {
+                        teksEl.classList.remove('hidden');
+                    }
+                }
+            });
+
             // Aksi delegasi global (aman untuk konten yang dimuat via PJAX)
             document.addEventListener('click', function (e) {
+                const tombolFilterRiwayat = e.target.closest('.tombol-filter-riwayat');
+                if (tombolFilterRiwayat) {
+                    const tipeFilter = tombolFilterRiwayat.getAttribute('data-filter-media') || 'SEMUA';
+                    document.querySelectorAll('.tombol-filter-riwayat').forEach(function (el) {
+                        el.classList.remove('bg-[#F59E0B]', 'text-[#09090B]');
+                        el.classList.add('text-stone-300');
+                    });
+                    tombolFilterRiwayat.classList.add('bg-[#F59E0B]', 'text-[#09090B]');
+                    tombolFilterRiwayat.classList.remove('text-stone-300');
+
+                    document.querySelectorAll('.baris-riwayat-media').forEach(function (baris) {
+                        const mediaBaris = baris.getAttribute('data-media-type');
+                        baris.classList.toggle('hidden', tipeFilter !== 'SEMUA' && mediaBaris !== tipeFilter);
+                    });
+                    return;
+                }
+
                 const tombolToggleFilter = e.target.closest('#tombol-toggle-filter-lanjut');
                 if (tombolToggleFilter) {
                     const panelFilter = document.getElementById('panel-filter-lanjut');

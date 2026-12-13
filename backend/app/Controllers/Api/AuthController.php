@@ -206,7 +206,7 @@ class AuthController extends ResourceController
     }
 
     /**
-     * Mengembalikan profil pengguna yang sedang login beserta ringkasan riwayat pemutaran.
+     * Mengembalikan profil pengguna yang sedang login beserta ringkasan statistik dengar dan riwayat pemutaran.
      * GET /api/auth/me
      */
     public function me()
@@ -218,14 +218,115 @@ class AuthController extends ResourceController
 
         $modelPengguna = new UserModel();
         $modelLogPutar = new AudioPlayLogModel();
+        $modelSesi     = new UserSessionModel();
         $userId        = (int) $penggunaAktif['user_id'];
+        $statistik     = $modelLogPutar->ambilStatistikPutarPengguna($userId);
 
         return $this->respond([
             'status'                => 200,
             'message'               => 'Profil pengguna aktif.',
             'user'                  => $modelPengguna->siapkanProfilPublik($penggunaAktif),
-            'total_diputar'         => $modelLogPutar->hitungTotalPutarPengguna($userId),
-            'riwayat_putar_terbaru' => $modelLogPutar->ambilRiwayatPutarPengguna($userId, 10),
+            'total_diputar'         => $statistik['total_diputar'],
+            'total_lagu_unik'       => $statistik['total_lagu_unik'],
+            'sesi_aktif'            => $modelSesi->hitungSesiAktifPengguna($userId),
+            'statistik_media'       => [
+                'anime' => $statistik['jumlah_anime'],
+                'film'  => $statistik['jumlah_film'],
+            ],
+            'kategori_favorit'      => $statistik['kategori_favorit'],
+            'riwayat_putar_terbaru' => $modelLogPutar->ambilRiwayatPutarPengguna($userId, 25),
+        ]);
+    }
+
+    /**
+     * Memperbarui nama tampilan (full_name) pengguna yang sedang login.
+     * PUT /api/auth/profil
+     */
+    public function perbaruiProfil()
+    {
+        $penggunaAktif = LayananTokenAuth::ambilPenggunaAktif();
+        if ($penggunaAktif === null) {
+            return $this->failUnauthorized('Pengguna tidak terautentikasi.');
+        }
+
+        $input = $this->ambilInputPermintaan();
+        if ($input === null) {
+            return $this->fail('Body permintaan harus berupa JSON yang valid.', 400);
+        }
+
+        $namaLengkap = trim((string) ($input['full_name'] ?? ''));
+        if (strlen($namaLengkap) < 2 || strlen($namaLengkap) > 120) {
+            return $this->failValidationErrors([
+                'full_name' => 'Nama tampilan wajib diisi antara 2 hingga 120 karakter.',
+            ]);
+        }
+
+        $modelPengguna = new UserModel();
+        $userId        = (int) $penggunaAktif['user_id'];
+        $modelPengguna->perbaruiNamaLengkap($userId, $namaLengkap);
+        $penggunaTerbaru = $modelPengguna->ambilBerdasarkanId($userId) ?? $penggunaAktif;
+
+        return $this->respond([
+            'status'  => 200,
+            'message' => 'Nama profil berhasil diperbarui.',
+            'user'    => $modelPengguna->siapkanProfilPublik($penggunaTerbaru),
+        ]);
+    }
+
+    /**
+     * Mengganti kata sandi akun aktif dan mencabut sesi login perangkat lain.
+     * PUT /api/auth/sandi
+     */
+    public function gantiSandi()
+    {
+        $penggunaAktif = LayananTokenAuth::ambilPenggunaAktif();
+        if ($penggunaAktif === null) {
+            return $this->failUnauthorized('Pengguna tidak terautentikasi.');
+        }
+
+        $input = $this->ambilInputPermintaan();
+        if ($input === null) {
+            return $this->fail('Body permintaan harus berupa JSON yang valid.', 400);
+        }
+
+        $sandiSaatIni     = (string) ($input['current_password'] ?? '');
+        $sandiBaru        = (string) ($input['new_password'] ?? '');
+        $konfirmasiSandi  = (string) ($input['new_password_confirm'] ?? $sandiBaru);
+
+        $kesalahan = [];
+        if ($sandiSaatIni === '') {
+            $kesalahan['current_password'] = 'Kata sandi saat ini wajib diisi.';
+        }
+        if (strlen($sandiBaru) < 8) {
+            $kesalahan['new_password'] = 'Kata sandi baru minimal 8 karakter.';
+        }
+        if ($sandiBaru !== $konfirmasiSandi) {
+            $kesalahan['new_password_confirm'] = 'Konfirmasi kata sandi baru tidak cocok.';
+        }
+        if (! empty($kesalahan)) {
+            return $this->failValidationErrors($kesalahan);
+        }
+
+        if (! password_verify($sandiSaatIni, (string) $penggunaAktif['password_hash'])) {
+            return $this->fail('Kata sandi saat ini tidak sesuai.', 400);
+        }
+
+        if (password_verify($sandiBaru, (string) $penggunaAktif['password_hash'])) {
+            return $this->fail('Kata sandi baru harus berbeda dari kata sandi sebelumnya.', 400);
+        }
+
+        $modelPengguna = new UserModel();
+        $userId        = (int) $penggunaAktif['user_id'];
+        $modelPengguna->perbaruiKataSandi($userId, password_hash($sandiBaru, PASSWORD_BCRYPT));
+
+        // Cabut sesi di perangkat lain agar keamanan akun tetap terjaga
+        $sessionIdSaatIni = (string) (LayananTokenAuth::ambilSessionIdAktif() ?? '');
+        $modelSesi        = new UserSessionModel();
+        $modelSesi->cabutSesiLainPengguna($userId, $sessionIdSaatIni);
+
+        return $this->respond([
+            'status'  => 200,
+            'message' => 'Kata sandi berhasil diperbarui. Sesi perangkat lain telah dicabut.',
         ]);
     }
 
