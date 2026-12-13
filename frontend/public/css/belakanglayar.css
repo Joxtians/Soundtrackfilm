@@ -189,3 +189,14 @@
 .transisi-drawer {
     transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Pertahankan latar gelap dan teks putih bila browser memaksa autofill */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #09090b inset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    caret-color: #ffffff;
+    transition: background-color 5000s ease-in-out 0s;
+}

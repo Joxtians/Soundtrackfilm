@@ -1903,6 +1903,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                     if (typeof window.inisialisasiPencarianMitraBelakangLayar === 'function') {
                         window.inisialisasiPencarianMitraBelakangLayar();
                     }
+                    bersihkanFieldAuthAwal();
                 } catch (err) {
                     if (err && err.name === 'AbortError') {
                         return;
@@ -2323,8 +2324,44 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 muatStudio();
             }
 
-            // Inisialisasi jumlah antrean dan pencarian mitra pada muatan halaman awal
+            // Buka atribut readonly pada input auth tepat saat pengguna menyentuh/mengetik agar bebas autofill browser
+            function aktifkanInputBebasAutofill(elemen) {
+                if (elemen && elemen.hasAttribute('readonly') && elemen.hasAttribute('data-cegah-autofill')) {
+                    elemen.removeAttribute('readonly');
+                }
+            }
+
+            document.addEventListener('pointerdown', function (e) {
+                aktifkanInputBebasAutofill(e.target.closest('input[data-cegah-autofill="true"]'));
+            });
+            document.addEventListener('focusin', function (e) {
+                aktifkanInputBebasAutofill(e.target.closest('input[data-cegah-autofill="true"]'));
+            });
+            document.addEventListener('keydown', function (e) {
+                aktifkanInputBebasAutofill(e.target.closest('input[data-cegah-autofill="true"]'));
+            });
+
+            // Bersihkan nilai sisipan autofill browser hanya saat halaman auth pertama kali dimuat
+            function bersihkanFieldAuthAwal() {
+                const pathSaatIni = window.location.pathname;
+                if (!pathSaatIni.startsWith('/masuk') && !pathSaatIni.startsWith('/daftar') && !pathSaatIni.startsWith('/lupa-sandi')) {
+                    return;
+                }
+                const jalankanPembersihan = function () {
+                    document.querySelectorAll('input[data-cegah-autofill="true"]').forEach(function (input) {
+                        const nilaiBawaanHtml = input.getAttribute('value') || '';
+                        if (nilaiBawaanHtml === '' && document.activeElement !== input) {
+                            input.value = '';
+                        }
+                    });
+                };
+                jalankanPembersihan();
+                setTimeout(jalankanPembersihan, 80);
+            }
+
+            // Inisialisasi jumlah antrean, pembersihan autofill awal, dan pencarian mitra pada muatan halaman awal
             susunAntreanDariHalaman();
+            bersihkanFieldAuthAwal();
             window.inisialisasiPencarianMitraBelakangLayar();
         })();
     </script>
