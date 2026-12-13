@@ -13,7 +13,7 @@ class KlienApiSoundtrack
 
     public function __construct()
     {
-        $this->baseUrlApi = rtrim((string) env('API_BASE_URL', 'http://localhost:8080/api'), '/');
+        $this->baseUrlApi = rtrim((string) env('API_BASE_URL', 'https://api-belakanglayar.vulnera.web.id/api'), '/');
     }
 
     /**

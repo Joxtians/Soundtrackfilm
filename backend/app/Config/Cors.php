@@ -21,7 +21,7 @@ class Cors extends BaseConfig
      *  }
      */
     public array $default = [
-        'allowedOrigins'         => ['http://localhost:8081', 'http://127.0.0.1:8081'],
+        'allowedOrigins'         => ['https://belakanglayar.vulnera.web.id', 'https://api-belakanglayar.vulnera.web.id'],
         'allowedOriginsPatterns' => [],
         'supportsCredentials'    => false,
         'allowedHeaders'         => ['Content-Type', 'Authorization', 'Accept', 'X-Requested-With'],
