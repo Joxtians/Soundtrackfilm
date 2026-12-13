@@ -20,11 +20,18 @@ $routes->get('artists', 'Artis::index');
 $routes->get('artis/(:num)', 'Artis::detail/$1');
 $routes->get('artists/(:num)', 'Artis::detail/$1');
 
-// Katalog & detail film/anime
+// Katalog & detail film/anime langsung dari API mitra (AniCine & NontonYuk)
 $routes->get('karya', 'Karya::index');
 $routes->get('works', 'Karya::index');
+$routes->get('karya/anime/(:num)', 'Karya::detailAnime/$1');
+$routes->get('karya/film/(:num)', 'Karya::detailFilm/$1');
 $routes->get('karya/(:num)', 'Karya::detail/$1');
 $routes->get('works/(:num)', 'Karya::detail/$1');
+
+// Proxy JSON internal Frontend untuk pencarian paralel + loading "Menyalakan server..."
+$routes->get('api-proxy/cari-mitra', 'Karya::cariMitraAjax');
+$routes->get('api-proxy/bioskop-rekomendasi', 'Karya::rekomendasiBioskopAjax');
+$routes->get('api-proxy/bioskop-studio', 'Karya::studioBioskopAjax');
 
 // Integrasi mitra eksternal (ANITRACK & BIOSKOP)
 $routes->get('mitra', 'Mitra::index');

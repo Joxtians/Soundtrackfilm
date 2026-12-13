@@ -4,7 +4,6 @@ namespace App\Controllers\Api;
 
 use App\Libraries\LayananTokenAuth;
 use App\Models\AudioPlayLogModel;
-use App\Models\MediaWorkModel;
 use App\Models\SoundtrackModel;
 use App\Models\TrackSceneAppearanceModel;
 use CodeIgniter\RESTful\ResourceController;
@@ -60,14 +59,31 @@ class SoundtrackController extends ResourceController
             return $this->failNotFound("Soundtrack dengan identitas ($kataKunciId) tidak ditemukan.");
         }
 
-        // Muat metadata lengkap karya dan daftar kemunculan adegan
-        $modelKarya  = new MediaWorkModel();
-        $modelAdegan = new TrackSceneAppearanceModel();
+        // Susun ringkasan metadata karya langsung dari v_soundtracks_detail + jumlah trek tanpa media_works
+        $modelAdegan  = new TrackSceneAppearanceModel();
+        $daftarAdegan = $modelAdegan->ambilAdeganBerdasarkanTrack((int) $detailLagu['track_id']);
+        $totalTrekKarya = ! empty($detailLagu['partner_source']) && ! empty($detailLagu['partner_media_id'])
+            ? count($modelSoundtrack->ambilSoundtrackBerdasarkanPartner(
+                (string) $detailLagu['partner_source'],
+                (string) $detailLagu['media_type'],
+                (string) $detailLagu['partner_media_id']
+            ))
+            : (! empty($detailLagu['work_id']) ? count($modelSoundtrack->ambilSoundtrackBerdasarkanKarya((int) $detailLagu['work_id'])) : 1);
 
-        $detailKarya    = $modelKarya->ambilDetailKarya((int) $detailLagu['work_id']);
-        $daftarAdegan   = $modelAdegan->ambilAdeganBerdasarkanTrack((int) $detailLagu['track_id']);
-
-        $detailLagu['media_work']        = $detailKarya;
+        $detailLagu['media_work'] = [
+            'work_id'          => $detailLagu['work_id'],
+            'media_type'       => $detailLagu['media_type'],
+            'partner_source'   => $detailLagu['partner_source'],
+            'partner_media_id' => $detailLagu['partner_media_id'],
+            'title'            => $detailLagu['media_title'],
+            'original_title'   => $detailLagu['media_title'],
+            'release_year'     => $detailLagu['release_year'],
+            'country'          => $detailLagu['country'],
+            'poster_url'       => $detailLagu['poster_url'],
+            'studio_or_prod'   => null,
+            'format_or_genre'  => $detailLagu['media_type'] === 'FILM' ? 'Film' : 'Anime',
+            'total_tracks'     => $totalTrekKarya,
+        ];
         $detailLagu['scene_appearances'] = $daftarAdegan;
 
         return $this->respond([

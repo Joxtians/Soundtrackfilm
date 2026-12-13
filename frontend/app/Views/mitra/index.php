@@ -87,7 +87,7 @@ $sudahLogin = ! empty($sesiAktif->get('access_token'));
                             <span class="px-2.5 py-0.5 rounded-md bg-[#F59E0B]/15 text-[#FBBF24] tabular-nums"><?= (int) ($hasilLookup['total'] ?? 0) ?> soundtrack ditemukan</span>
                         </div>
                         <h2 class="mt-2 font-display text-2xl font-bold text-white">
-                            <a href="<?= base_url('karya/' . (int) $karyaMitra['work_id']) ?>" class="hover:text-[#FBBF24]"><?= esc($karyaMitra['title']) ?></a>
+                            <a href="<?= tautanDetailKarya($karyaMitra) ?>" class="hover:text-[#FBBF24]"><?= esc($karyaMitra['title']) ?></a>
                         </h2>
                         <p class="mt-1 text-xs text-stone-400">
                             <?= esc((string) ($karyaMitra['release_year'] ?? '-')) ?> &middot; <?= esc($karyaMitra['country'] ?? '-') ?> &middot; <?= esc($karyaMitra['format_or_genre'] ?: '-') ?>
@@ -150,7 +150,7 @@ $sudahLogin = ! empty($sesiAktif->get('access_token'));
                 <?php foreach ($karyaAnitrack as $item): ?>
                     <div class="py-2.5 flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <a href="<?= base_url('karya/' . (int) $item['work_id']) ?>" class="text-sm font-semibold text-white hover:text-[#FBBF24] block truncate"><?= esc($item['title']) ?></a>
+                            <a href="<?= tautanDetailKarya($item) ?>" class="text-sm font-semibold text-white hover:text-[#FBBF24] block truncate"><?= esc($item['title']) ?></a>
                             <p class="text-[11px] text-stone-400 tabular-nums">MAL ID #<?= esc((string) $item['partner_media_id']) ?> &middot; <?= (int) ($item['total_tracks'] ?? 0) ?> trek</p>
                         </div>
                         <a href="<?= base_url('mitra?partner_source=ANITRACK&media_type=ANIME&partner_media_id=' . urlencode((string) $item['partner_media_id'])) ?>" class="px-3 py-1.5 rounded-lg bg-[#24242C] hover:bg-[#2DD4BF] text-xs font-semibold text-stone-200 hover:text-[#0B0B0D] shrink-0 transition-colors">
@@ -175,7 +175,7 @@ $sudahLogin = ! empty($sesiAktif->get('access_token'));
                 <?php foreach ($karyaBioskop as $item): ?>
                     <div class="py-2.5 flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <a href="<?= base_url('karya/' . (int) $item['work_id']) ?>" class="text-sm font-semibold text-white hover:text-[#FBBF24] block truncate"><?= esc($item['title']) ?></a>
+                            <a href="<?= tautanDetailKarya($item) ?>" class="text-sm font-semibold text-white hover:text-[#FBBF24] block truncate"><?= esc($item['title']) ?></a>
                             <p class="text-[11px] text-stone-400 tabular-nums">TMDB ID #<?= esc((string) $item['partner_media_id']) ?> &middot; <?= (int) ($item['total_tracks'] ?? 0) ?> trek</p>
                         </div>
                         <a href="<?= base_url('mitra?partner_source=BIOSKOP&media_type=FILM&partner_media_id=' . urlencode((string) $item['partner_media_id'])) ?>" class="px-3 py-1.5 rounded-lg bg-[#24242C] hover:bg-[#E05A33] text-xs font-semibold text-stone-200 hover:text-white shrink-0 transition-colors">

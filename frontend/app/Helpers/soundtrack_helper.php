@@ -105,3 +105,32 @@ if (! function_exists('ambilInisialNama')) {
         return $inisial !== '' ? $inisial : 'AR';
     }
 }
+
+if (! function_exists('tautanDetailKarya')) {
+    /**
+     * Menghasilkan URL detail karya ke rute API mitra (/karya/anime/{id} atau /karya/film/{id}).
+     */
+    function tautanDetailKarya(array $karya): string
+    {
+        if (! empty($karya['detail_path'])) {
+            return base_url(ltrim((string) $karya['detail_path'], '/'));
+        }
+
+        $sumber = strtoupper(trim((string) ($karya['partner_source'] ?? '')));
+        $media  = strtoupper(trim((string) ($karya['media_type'] ?? '')));
+        $idMitra = trim((string) ($karya['partner_media_id'] ?? ''));
+
+        if ($idMitra !== '' && ctype_digit($idMitra)) {
+            if ($sumber === 'ANITRACK' || $media === 'ANIME') {
+                return base_url('karya/anime/' . $idMitra);
+            }
+            if ($sumber === 'BIOSKOP' || $media === 'FILM') {
+                return base_url('karya/film/' . $idMitra);
+            }
+        }
+
+        $workId = (int) ($karya['work_id'] ?? ($karya['id'] ?? 0));
+
+        return base_url('karya/' . $workId);
+    }
+}

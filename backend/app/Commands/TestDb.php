@@ -22,7 +22,6 @@ class TestDb extends BaseCommand
             $koneksi->initialize();
 
             $daftarTabel = [
-                'media_works',
                 'artists',
                 'soundtracks',
                 'track_credits',
@@ -30,7 +29,6 @@ class TestDb extends BaseCommand
                 'users',
                 'user_sessions',
                 'audio_play_logs',
-                'scrape_logs',
             ];
 
             CLI::write('[OK] Koneksi ke database "' . $koneksi->getDatabase() . '" berhasil.', 'green');

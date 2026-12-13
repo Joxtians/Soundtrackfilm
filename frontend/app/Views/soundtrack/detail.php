@@ -21,8 +21,8 @@ $artisPertama = $daftarArtis[0] ?? null;
     <nav class="text-xs text-stone-400 mb-6 flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
         <a href="<?= base_url('/') ?>" class="hover:text-white">Katalog</a>
         <span>/</span>
-        <?php if (! empty($lagu['work_id'])): ?>
-            <a href="<?= base_url('karya/' . (int) $lagu['work_id']) ?>" class="hover:text-white"><?= esc($lagu['media_title']) ?></a>
+        <?php if (! empty($lagu['media_title'])): ?>
+            <a href="<?= tautanDetailKarya($lagu) ?>" class="hover:text-white"><?= esc($lagu['media_title']) ?></a>
             <span>/</span>
         <?php endif; ?>
         <span class="text-white font-semibold truncate"><?= esc($lagu['track_title']) ?></span>
@@ -67,7 +67,7 @@ $artisPertama = $daftarArtis[0] ?? null;
                     <span class="text-stone-600">&bull;</span>
                 <?php endif; ?>
 
-                <a href="<?= base_url('karya/' . (int) $lagu['work_id']) ?>" class="font-semibold text-white hover:text-[#FBBF24]">
+                <a href="<?= tautanDetailKarya($lagu) ?>" class="font-semibold text-white hover:text-[#FBBF24]">
                     <?= esc($lagu['media_title']) ?>
                 </a>
                 <?php if (! empty($lagu['release_year'])): ?>
@@ -200,7 +200,7 @@ $artisPertama = $daftarArtis[0] ?? null;
                         <h2 id="judul-trek-lain" class="font-display text-lg font-bold text-white">Soundtrack Lain dari Karya Ini</h2>
                         <p class="text-xs text-stone-400"><?= count($laguTerkait) ?> trek lain dari <?= esc($lagu['media_title']) ?></p>
                     </div>
-                    <a href="<?= base_url('karya/' . (int) $lagu['work_id']) ?>" class="text-xs font-semibold text-[#FBBF24] hover:underline">Lihat semua &rarr;</a>
+                    <a href="<?= tautanDetailKarya($lagu) ?>" class="text-xs font-semibold text-[#FBBF24] hover:underline">Lihat semua &rarr;</a>
                 </div>
 
                 <div class="divide-y divide-white/[0.06]">
@@ -284,7 +284,7 @@ $artisPertama = $daftarArtis[0] ?? null;
             <section class="rounded-2xl border border-white/[0.08] bg-[#1B1B21] p-5 space-y-4">
                 <h2 class="font-display text-lg font-bold text-white">Karya &amp; Koneksi Mitra</h2>
 
-                <a href="<?= base_url('karya/' . (int) $karya['work_id']) ?>" class="flex items-start gap-3.5 group">
+                <a href="<?= tautanDetailKarya($karya) ?>" class="flex items-start gap-3.5 group">
                     <?php if (! empty($karya['poster_url'])): ?>
                         <img src="<?= esc($karya['poster_url']) ?>" alt="<?= esc($karya['title']) ?>" class="w-16 h-24 rounded-xl object-cover bg-[#131317] shrink-0">
                     <?php endif; ?>
@@ -316,7 +316,7 @@ $artisPertama = $daftarArtis[0] ?? null;
                     </div>
                 </dl>
 
-                <a href="<?= base_url('karya/' . (int) $karya['work_id']) ?>" class="block text-center w-full px-4 py-2 rounded-xl border border-white/15 hover:border-white/40 text-xs font-bold text-white transition-colors">
+                <a href="<?= tautanDetailKarya($karya) ?>" class="block text-center w-full px-4 py-2 rounded-xl border border-white/15 hover:border-white/40 text-xs font-bold text-white transition-colors">
                     Semua Soundtrack Karya Ini (<?= esc((string) ($karya['total_tracks'] ?? 0)) ?>)
                 </a>
             </section>

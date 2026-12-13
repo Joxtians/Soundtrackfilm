@@ -1103,7 +1103,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 }
 
                 e.preventDefault();
-                if (tautan.href === window.location.href) {
+                if (tautan.href === window.location.href && !tautan.hasAttribute('data-paksa-muat')) {
                     if (kanvasUtama) {
                         kanvasUtama.scrollTop = 0;
                     }
@@ -1274,6 +1274,13 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                     indikatorMuat.classList.remove('hidden');
                 }
 
+                let timerLambat = null;
+                if (String(urlTujuan).indexOf('/karya/film/') !== -1) {
+                    timerLambat = setTimeout(function () {
+                        window.tampilkanToast('Menyalakan server bioskop NontonYuk...');
+                    }, 1500);
+                }
+
                 try {
                     const respons = await fetch(urlTujuan, {
                         credentials: 'same-origin',
@@ -1328,12 +1335,18 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
 
                     perbaruiSorotanBarisAktif(!elemenAudio.paused && elemenAudio.src !== '');
                     perbaruiLencanaDurasiAudio();
+                    if (typeof window.inisialisasiPencarianMitraBelakangLayar === 'function') {
+                        window.inisialisasiPencarianMitraBelakangLayar();
+                    }
                 } catch (err) {
                     if (err && err.name === 'AbortError') {
                         return;
                     }
                     window.location.href = urlTujuan;
                 } finally {
+                    if (timerLambat) {
+                        clearTimeout(timerLambat);
+                    }
                     if (indikatorMuat) {
                         indikatorMuat.classList.add('hidden');
                     }
@@ -1344,8 +1357,395 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 navigasiHalus(window.location.href, false);
             });
 
-            // Inisialisasi jumlah antrean awal dari halaman aktif
+            // Modul pencarian & katalog gabungan API Mitra (AniCine + NontonYuk) dengan loading "Menyalakan server..." & retry
+            window.inisialisasiPencarianMitraBelakangLayar = function () {
+                const wadahCari = document.querySelector('[data-pencarian-mitra="true"]');
+                if (wadahCari) {
+                    jalankanPencarianMitra(wadahCari);
+                }
+
+                const wadahBioskopTambahan = document.querySelector('[data-panel-bioskop-tambahan="true"]');
+                if (wadahBioskopTambahan) {
+                    muatPanelBioskopTambahan(wadahBioskopTambahan);
+                }
+            };
+
+            function buatElemenKartuMitra(item, urlDasarApp) {
+                const adalahFilm = String(item.media_type || '').toUpperCase() === 'FILM';
+                const pathDetail = String(item.detail_path || ('/karya/' + (item.work_id || 0))).replace(/^\/+/, '');
+                const tautan     = document.createElement('a');
+                tautan.href      = urlDasarApp + pathDetail;
+                tautan.className = 'group rounded-2xl border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.07] p-3 transition-colors flex flex-col justify-between h-full';
+
+                const atas = document.createElement('div');
+                const bingkai = document.createElement('div');
+                bingkai.className = 'relative aspect-[3/4] rounded-xl overflow-hidden bg-[#14141A] border border-white/[0.06] mb-3';
+
+                if (item.poster_url) {
+                    const img = document.createElement('img');
+                    img.src = item.poster_url;
+                    img.alt = item.title || 'Poster karya';
+                    img.loading = 'lazy';
+                    img.className = 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300';
+                    bingkai.appendChild(img);
+                } else {
+                    const kosong = document.createElement('div');
+                    kosong.className = 'w-full h-full flex items-center justify-center p-3 text-center text-xs font-semibold text-stone-400';
+                    kosong.textContent = item.title || '-';
+                    bingkai.appendChild(kosong);
+                }
+
+                const gradasi = document.createElement('div');
+                gradasi.className = 'pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent';
+                bingkai.appendChild(gradasi);
+
+                const wadahBadge = document.createElement('div');
+                wadahBadge.className = 'absolute top-2 left-2 flex flex-wrap gap-1.5';
+                const badgeMedia = document.createElement('span');
+                badgeMedia.className = 'px-2 py-0.5 rounded-md bg-black/80 text-[10px] font-bold ' + (adalahFilm ? 'text-[#E05A33]' : 'text-[#2DD4BF]');
+                badgeMedia.textContent = item.label_media || (adalahFilm ? 'Film' : 'Anime');
+                wadahBadge.appendChild(badgeMedia);
+
+                if (item.age_rating || item.rating_code) {
+                    const badgeRating = document.createElement('span');
+                    badgeRating.className = 'px-1.5 py-0.5 rounded-md bg-black/75 text-[10px] font-semibold text-stone-200';
+                    badgeRating.textContent = item.age_rating || item.rating_code;
+                    wadahBadge.appendChild(badgeRating);
+                }
+                bingkai.appendChild(wadahBadge);
+
+                const infoBawah = document.createElement('div');
+                infoBawah.className = 'absolute bottom-2 left-2 right-2 flex items-center justify-between text-[11px] text-white/85 tabular-nums';
+                const spanTahun = document.createElement('span');
+                spanTahun.textContent = item.release_year ? String(item.release_year) : '-';
+                const spanSkor = document.createElement('span');
+                const nilaiSkor = item.score !== undefined && item.score !== null ? item.score : item.vote_average;
+                spanSkor.className = 'text-[#FBBF24] font-semibold';
+                spanSkor.textContent = nilaiSkor ? '★ ' + Number(nilaiSkor).toFixed(1) : '';
+                infoBawah.appendChild(spanTahun);
+                infoBawah.appendChild(spanSkor);
+                bingkai.appendChild(infoBawah);
+
+                atas.appendChild(bingkai);
+
+                const judul = document.createElement('h3');
+                judul.className = 'text-sm font-bold text-white line-clamp-2 group-hover:text-[#FBBF24] transition-colors';
+                judul.textContent = item.title || '-';
+                atas.appendChild(judul);
+
+                const subjudul = document.createElement('p');
+                subjudul.className = 'mt-1 text-[11px] text-stone-400 truncate';
+                subjudul.textContent = item.format_or_genre || item.type_name || '-';
+                atas.appendChild(subjudul);
+
+                const kaki = document.createElement('p');
+                kaki.className = 'mt-2.5 pt-2 border-t border-white/[0.06] text-[11px] font-semibold tabular-nums ' + (Number(item.total_tracks || 0) > 0 ? 'text-[#FBBF24]' : 'text-stone-400');
+                kaki.textContent = Number(item.total_tracks || 0) > 0
+                    ? (item.total_tracks + ' soundtrack')
+                    : 'Lihat detail';
+
+                tautan.appendChild(atas);
+                tautan.appendChild(kaki);
+
+                return tautan;
+            }
+
+            async function fetchDenganBatasWaktu(url, timeoutMs) {
+                const pengontrol = new AbortController();
+                const timer      = setTimeout(function () {
+                    pengontrol.abort();
+                }, timeoutMs);
+
+                try {
+                    const respons = await fetch(url, {
+                        signal: pengontrol.signal,
+                        headers: { 'Accept': 'application/json' },
+                    });
+                    const isi = await respons.json().catch(function () {
+                        return {};
+                    });
+                    return { ok: respons.ok, status: respons.status, isi: isi };
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            function jalankanPencarianMitra(wadah) {
+                const urlDasarApp = '<?= rtrim(base_url('/'), '/') ?>/';
+                const urlProxy    = wadah.getAttribute('data-url-proxy-cari') || (urlDasarApp + 'api-proxy/cari-mitra');
+                const kataKunci   = wadah.getAttribute('data-kata-kunci') || '';
+                const tipeMedia   = (wadah.getAttribute('data-tipe-media') || '').toUpperCase();
+                const tahunRilis  = wadah.getAttribute('data-tahun-rilis') || '';
+                const halaman     = wadah.getAttribute('data-halaman') || '1';
+                const batas       = wadah.getAttribute('data-batas') || '12';
+
+                const areaStatus  = wadah.querySelector('[data-area-status-mitra]');
+                const areaGrid    = wadah.querySelector('[data-area-grid-mitra]');
+                const areaKosong  = wadah.querySelector('[data-area-kosong-mitra]');
+                const areaPager   = wadah.querySelector('[data-area-pager-mitra]');
+                const hitungBadge = wadah.querySelector('[data-hitung-mitra]');
+
+                if (!areaStatus || !areaGrid) {
+                    return;
+                }
+
+                const pakaiAnicine   = (tipeMedia === '' || tipeMedia === 'ANIME');
+                const pakaiNontonYuk = (tipeMedia === '' || tipeMedia === 'FILM');
+
+                const statusState = {
+                    anicine: { aktif: pakaiAnicine, loading: pakaiAnicine, error: null, data: [], total: 0, totalPages: 1 },
+                    nontonyuk: { aktif: pakaiNontonYuk, loading: pakaiNontonYuk, error: null, data: [], total: 0, totalPages: 1 },
+                };
+
+                function renderUlang() {
+                    // Render status loading / error per sumber API
+                    areaStatus.innerHTML = '';
+
+                    if (statusState.anicine.aktif && statusState.anicine.loading) {
+                        areaStatus.appendChild(buatKotakStatus('Memuat daftar Anime dari AniCine...', 'loading', null));
+                    } else if (statusState.anicine.aktif && statusState.anicine.error) {
+                        areaStatus.appendChild(buatKotakStatus(statusState.anicine.error, 'error', function () {
+                            muatSumber('anicine');
+                        }));
+                    }
+
+                    if (statusState.nontonyuk.aktif && statusState.nontonyuk.loading) {
+                        areaStatus.appendChild(buatKotakStatus('Menyalakan server... (API Film Bioskop NontonYuk dapat membutuhkan waktu hingga 30 detik)', 'loading', null));
+                    } else if (statusState.nontonyuk.aktif && statusState.nontonyuk.error) {
+                        areaStatus.appendChild(buatKotakStatus(statusState.nontonyuk.error, 'error', function () {
+                            muatSumber('nontonyuk');
+                        }));
+                    }
+
+                    // Gabungkan hasil yang sudah masuk (meskipun sumber lain masih loading atau gagal)
+                    const daftarGabung = [];
+                    const dataA = statusState.anicine.data;
+                    const dataF = statusState.nontonyuk.data;
+                    const maks  = Math.max(dataA.length, dataF.length);
+
+                    for (let i = 0; i < maks; i++) {
+                        if (dataA[i]) {
+                            daftarGabung.push(dataA[i]);
+                        }
+                        if (dataF[i]) {
+                            daftarGabung.push(dataF[i]);
+                        }
+                    }
+
+                    areaGrid.innerHTML = '';
+                    daftarGabung.forEach(function (item) {
+                        areaGrid.appendChild(buatElemenKartuMitra(item, urlDasarApp));
+                    });
+
+                    const masihLoading = statusState.anicine.loading || statusState.nontonyuk.loading;
+                    const adaError     = Boolean(statusState.anicine.error || statusState.nontonyuk.error);
+
+                    if (hitungBadge) {
+                        const totalGabungan = Number(statusState.anicine.total || 0) + Number(statusState.nontonyuk.total || 0);
+                        hitungBadge.textContent = totalGabungan.toLocaleString('id-ID') + ' karya';
+                    }
+
+                    if (areaKosong) {
+                        const tampilKosong = !masihLoading && daftarGabung.length === 0 && !adaError;
+                        areaKosong.classList.toggle('hidden', !tampilKosong);
+                    }
+
+                    if (areaPager) {
+                        const maksHalaman = Math.max(statusState.anicine.totalPages || 1, statusState.nontonyuk.totalPages || 1);
+                        areaPager.classList.toggle('hidden', maksHalaman <= 1);
+                    }
+                }
+
+                function buatKotakStatus(pesan, tipe, aksiCobaLagi) {
+                    const kotak = document.createElement('div');
+                    kotak.className = tipe === 'error'
+                        ? 'rounded-xl border border-[#E05A33]/45 bg-[#E05A33]/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-white'
+                        : 'rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-4 py-3 flex items-center gap-3 text-xs text-stone-200';
+
+                    const kiri = document.createElement('div');
+                    kiri.className = 'flex items-center gap-2.5';
+
+                    if (tipe === 'loading') {
+                        const spinner = document.createElement('span');
+                        spinner.className = 'w-3.5 h-3.5 rounded-full border-2 border-[#F59E0B] border-t-transparent animate-spin shrink-0';
+                        kiri.appendChild(spinner);
+                    }
+
+                    const teks = document.createElement('span');
+                    teks.textContent = pesan;
+                    kiri.appendChild(teks);
+                    kotak.appendChild(kiri);
+
+                    if (typeof aksiCobaLagi === 'function') {
+                        const tombol = document.createElement('button');
+                        tombol.type = 'button';
+                        tombol.className = 'px-3.5 py-1.5 rounded-lg bg-[#F59E0B] hover:bg-[#FBBF24] text-[#09090B] font-bold text-xs shrink-0 transition-colors';
+                        tombol.textContent = 'Coba Lagi';
+                        tombol.addEventListener('click', aksiCobaLagi);
+                        kotak.appendChild(tombol);
+                    }
+
+                    return kotak;
+                }
+
+                async function muatSumber(namaSumber) {
+                    const st = statusState[namaSumber];
+                    if (!st || !st.aktif) {
+                        return;
+                    }
+
+                    st.loading = true;
+                    st.error   = null;
+                    renderUlang();
+
+                    const param = new URLSearchParams({
+                        sumber: namaSumber,
+                        q: kataKunci,
+                        page: halaman,
+                        limit: batas,
+                        release_year: tahunRilis,
+                    });
+
+                    const timeoutMs = namaSumber === 'nontonyuk' ? 32000 : 16000;
+
+                    try {
+                        const res = await fetchDenganBatasWaktu(urlProxy + '?' + param.toString(), timeoutMs);
+                        if (!res.ok) {
+                            st.error = (res.isi && res.isi.message)
+                                ? res.isi.message
+                                : (namaSumber === 'nontonyuk'
+                                    ? 'Server API bioskop NontonYuk gagal merespons.'
+                                    : 'Server API anime AniCine gagal merespons.');
+                            st.data  = [];
+                        } else {
+                            st.data       = Array.isArray(res.isi.data) ? res.isi.data : [];
+                            st.total      = (res.isi.pagination && Number(res.isi.pagination.total)) || st.data.length;
+                            st.totalPages = (res.isi.pagination && Number(res.isi.pagination.total_pages)) || 1;
+                        }
+                    } catch (err) {
+                        st.error = namaSumber === 'nontonyuk'
+                            ? 'Waktu tunggu habis (30 detik) saat menyalakan server API bioskop NontonYuk.'
+                            : 'Gagal terhubung ke API anime AniCine.';
+                        st.data = [];
+                    } finally {
+                        st.loading = false;
+                        renderUlang();
+                    }
+                }
+
+                if (pakaiAnicine) {
+                    muatSumber('anicine');
+                }
+                if (pakaiNontonYuk) {
+                    muatSumber('nontonyuk');
+                }
+            }
+
+            async function muatPanelBioskopTambahan(wadah) {
+                const urlDasarApp = '<?= rtrim(base_url('/'), '/') ?>/';
+                const wadahRekom  = wadah.querySelector('[data-area-rekomendasi-bioskop]');
+                const wadahStudio = wadah.querySelector('[data-area-studio-bioskop]');
+
+                async function muatRekomendasi() {
+                    if (!wadahRekom) {
+                        return;
+                    }
+                    wadahRekom.innerHTML = '<div class="rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-4 py-3 flex items-center gap-2.5 text-xs text-stone-200"><span class="w-3.5 h-3.5 rounded-full border-2 border-[#F59E0B] border-t-transparent animate-spin"></span><span>Menyalakan server... memuat rekomendasi film NontonYuk</span></div>';
+
+                    try {
+                        const res = await fetchDenganBatasWaktu(urlDasarApp + 'api-proxy/bioskop-rekomendasi', 32000);
+                        if (!res.ok || !Array.isArray(res.isi.data)) {
+                            throw new Error((res.isi && res.isi.message) || 'Gagal memuat rekomendasi film.');
+                        }
+                        if (res.isi.data.length === 0) {
+                            wadahRekom.innerHTML = '<p class="text-xs text-stone-400">Belum ada rekomendasi film saat ini.</p>';
+                            return;
+                        }
+                        const grid = document.createElement('div');
+                        grid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-4';
+                        res.isi.data.forEach(function (film) {
+                            grid.appendChild(buatElemenKartuMitra(film, urlDasarApp));
+                        });
+                        wadahRekom.innerHTML = '';
+                        wadahRekom.appendChild(grid);
+                    } catch (err) {
+                        wadahRekom.innerHTML = '';
+                        const wrap = document.createElement('div');
+                        wrap.className = 'rounded-xl border border-[#E05A33]/45 bg-[#E05A33]/10 px-4 py-3 flex items-center justify-between gap-3 text-xs text-white';
+                        const teks = document.createElement('span');
+                        teks.textContent = err.message || 'Gagal memuat rekomendasi film.';
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'px-3 py-1.5 rounded-lg bg-[#F59E0B] text-[#09090B] font-bold shrink-0';
+                        btn.textContent = 'Coba Lagi';
+                        btn.addEventListener('click', muatRekomendasi);
+                        wrap.appendChild(teks);
+                        wrap.appendChild(btn);
+                        wadahRekom.appendChild(wrap);
+                    }
+                }
+
+                async function muatStudio() {
+                    if (!wadahStudio) {
+                        return;
+                    }
+                    wadahStudio.innerHTML = '<div class="rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-4 py-3 flex items-center gap-2.5 text-xs text-stone-200"><span class="w-3.5 h-3.5 rounded-full border-2 border-[#F59E0B] border-t-transparent animate-spin"></span><span>Menyalakan server... memuat daftar bioskop &amp; studio</span></div>';
+
+                    try {
+                        const res = await fetchDenganBatasWaktu(urlDasarApp + 'api-proxy/bioskop-studio', 32000);
+                        const studios = res.ok && res.isi.data && Array.isArray(res.isi.data.studios) ? res.isi.data.studios : null;
+                        if (!studios) {
+                            throw new Error((res.isi && res.isi.message) || 'Gagal memuat daftar studio bioskop.');
+                        }
+                        if (studios.length === 0) {
+                            wadahStudio.innerHTML = '<p class="text-xs text-stone-400">Daftar studio belum tersedia.</p>';
+                            return;
+                        }
+                        const grid = document.createElement('div');
+                        grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3';
+                        studios.forEach(function (st) {
+                            const kartu = document.createElement('div');
+                            kartu.className = 'rounded-xl border border-white/[0.08] bg-white/[0.03] p-4 text-xs space-y-1.5';
+                            const nama = document.createElement('p');
+                            nama.className = 'font-bold text-white';
+                            nama.textContent = st.cinema_name || '-';
+                            const tipe = document.createElement('p');
+                            tipe.className = 'text-[#FBBF24] font-semibold';
+                            tipe.textContent = (st.studio_name || '-') + ' · ' + (st.studio_type || '-');
+                            const alamat = document.createElement('p');
+                            alamat.className = 'text-stone-400';
+                            alamat.textContent = (st.kecamatan || '') + (st.address ? ' — ' + st.address : '');
+                            kartu.appendChild(nama);
+                            kartu.appendChild(tipe);
+                            kartu.appendChild(alamat);
+                            grid.appendChild(kartu);
+                        });
+                        wadahStudio.innerHTML = '';
+                        wadahStudio.appendChild(grid);
+                    } catch (err) {
+                        wadahStudio.innerHTML = '';
+                        const wrap = document.createElement('div');
+                        wrap.className = 'rounded-xl border border-[#E05A33]/45 bg-[#E05A33]/10 px-4 py-3 flex items-center justify-between gap-3 text-xs text-white';
+                        const teks = document.createElement('span');
+                        teks.textContent = err.message || 'Gagal memuat daftar studio.';
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'px-3 py-1.5 rounded-lg bg-[#F59E0B] text-[#09090B] font-bold shrink-0';
+                        btn.textContent = 'Coba Lagi';
+                        btn.addEventListener('click', muatStudio);
+                        wrap.appendChild(teks);
+                        wrap.appendChild(btn);
+                        wadahStudio.appendChild(wrap);
+                    }
+                }
+
+                muatRekomendasi();
+                muatStudio();
+            }
+
+            // Inisialisasi jumlah antrean dan pencarian mitra pada muatan halaman awal
             susunAntreanDariHalaman();
+            window.inisialisasiPencarianMitraBelakangLayar();
         })();
     </script>
 </body>

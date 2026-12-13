@@ -121,7 +121,7 @@ foreach ($daftarLagu as $kandidat) {
                         </div>
 
                         <div class="hidden md:block md:col-span-3 min-w-0">
-                            <a href="<?= base_url('karya/' . (int) $lagu['work_id']) ?>" class="text-xs text-stone-300 hover:text-[#FBBF24] block truncate">
+                            <a href="<?= tautanDetailKarya($lagu) ?>" class="text-xs text-stone-300 hover:text-[#FBBF24] block truncate">
                                 <?= esc($lagu['media_title']) ?><?= ! empty($lagu['release_year']) ? ' (' . esc((string) $lagu['release_year']) . ')' : '' ?>
                             </a>
                         </div>

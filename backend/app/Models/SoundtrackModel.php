@@ -12,6 +12,13 @@ class SoundtrackModel extends Model
     protected $returnType       = 'array';
     protected $allowedFields    = [
         'work_id',
+        'media_type',
+        'partner_source',
+        'partner_media_id',
+        'media_title',
+        'release_year',
+        'country',
+        'poster_url',
         'slug',
         'track_title',
         'usage_type',
@@ -134,6 +141,90 @@ class SoundtrackModel extends Model
         }
 
         return $hasil;
+    }
+
+    /**
+     * Mengambil daftar soundtrack berdasarkan pasangan sumber mitra, tipe media, dan ID partner.
+     */
+    public function ambilSoundtrackBerdasarkanPartner(string $sumberPartner, string $tipeMedia, string $idPartner): array
+    {
+        $daftarBaris = $this->db->table('v_soundtracks_detail vsd')
+            ->where('vsd.partner_source', strtoupper(trim($sumberPartner)))
+            ->where('vsd.media_type', strtoupper(trim($tipeMedia)))
+            ->where('vsd.partner_media_id', trim($idPartner))
+            ->orderBy('vsd.sequence_number', 'ASC')
+            ->orderBy('vsd.track_id', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        $hasil = [];
+        foreach ($daftarBaris as $baris) {
+            $hasil[] = $this->rapikanBarisPublik($baris);
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Menghitung jumlah soundtrack yang tersedia per ID partner dalam satu query batch.
+     */
+    public function hitungJumlahSoundtrackPerPartner(string $sumberPartner, string $tipeMedia, array $daftarIdPartner): array
+    {
+        $idBersih = array_values(array_unique(array_filter(array_map(
+            static fn ($nilai) => trim((string) $nilai),
+            $daftarIdPartner
+        ), static fn ($nilai) => $nilai !== '')));
+
+        if (empty($idBersih)) {
+            return [];
+        }
+
+        $daftarBaris = $this->db->table('soundtracks')
+            ->select('partner_media_id, COUNT(*) AS total_tracks')
+            ->where('partner_source', strtoupper(trim($sumberPartner)))
+            ->where('media_type', strtoupper(trim($tipeMedia)))
+            ->whereIn('partner_media_id', $idBersih)
+            ->groupBy('partner_media_id')
+            ->get()
+            ->getResultArray();
+
+        $petaJumlah = [];
+        foreach ($daftarBaris as $baris) {
+            $petaJumlah[(string) $baris['partner_media_id']] = (int) $baris['total_tracks'];
+        }
+
+        return $petaJumlah;
+    }
+
+    /**
+     * Mengambil ringkasan metadata karya dan mitra dari tabel soundtracks berdasarkan work_id.
+     */
+    public function ambilInfoKaryaDariWorkId(int $workId): ?array
+    {
+        $baris = $this->db->table('soundtracks s')
+            ->select('s.work_id, s.media_type, s.partner_source, s.partner_media_id, s.media_title, s.release_year, s.country, s.poster_url, (SELECT COUNT(*) FROM soundtracks s2 WHERE s2.work_id = s.work_id) AS total_tracks')
+            ->where('s.work_id', $workId)
+            ->orderBy('s.track_id', 'ASC')
+            ->limit(1)
+            ->get()
+            ->getRowArray();
+
+        if (! $baris) {
+            return null;
+        }
+
+        return [
+            'work_id'          => (int) $baris['work_id'],
+            'media_type'       => $baris['media_type'],
+            'partner_source'   => $baris['partner_source'],
+            'partner_media_id' => $baris['partner_media_id'],
+            'title'            => $baris['media_title'],
+            'media_title'      => $baris['media_title'],
+            'release_year'     => $baris['release_year'] !== null ? (int) $baris['release_year'] : null,
+            'country'          => $baris['country'],
+            'poster_url'       => $baris['poster_url'],
+            'total_tracks'     => (int) ($baris['total_tracks'] ?? 0),
+        ];
     }
 
     /**

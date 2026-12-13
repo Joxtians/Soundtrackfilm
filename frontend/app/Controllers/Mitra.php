@@ -57,9 +57,9 @@ class Mitra extends BaseController
             }
         }
 
-        // Ambil contoh karya terintegrasi dari masing-masing mitra (ANITRACK & BIOSKOP)
-        $responsAnitrack = $klienApi->ambilGet('/works', ['partner_source' => 'ANITRACK', 'limit' => 8, 'page' => 1]);
-        $responsBioskop  = $klienApi->ambilGet('/works', ['partner_source' => 'BIOSKOP', 'limit' => 8, 'page' => 1]);
+        // Ambil contoh karya terintegrasi langsung dari API mitra AniCine & NontonYuk
+        $responsAnitrack = $klienApi->ambilGet('/works', ['media_type' => 'ANIME', 'limit' => 8, 'page' => 1], 12);
+        $responsBioskop  = $klienApi->ambilGet('/works', ['media_type' => 'FILM', 'limit' => 8, 'page' => 1], 35);
 
         return view('mitra/index', [
             'judulHalaman'  => 'Integrasi Mitra Anime & Bioskop',

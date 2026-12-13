@@ -52,9 +52,10 @@ class Beranda extends BaseController
             $artisPopuler = $responsArtis['isi']['data'] ?? [];
 
             $responsKarya = $klienApi->ambilGet('/works', [
-                'limit' => 6,
-                'page'  => 1,
-            ]);
+                'media_type' => 'ANIME',
+                'limit'      => 6,
+                'page'       => 1,
+            ], 12);
             $karyaPilihan = $responsKarya['isi']['data'] ?? [];
         }
 

@@ -9,6 +9,13 @@ class SoundtrackSeeder extends BaseSoundtrackSeeder
         $daftarKolom = [
             'track_id',
             'work_id',
+            'media_type',
+            'partner_source',
+            'partner_media_id',
+            'media_title',
+            'release_year',
+            'country',
+            'poster_url',
             'slug',
             'track_title',
             'usage_type',
@@ -31,7 +38,15 @@ class SoundtrackSeeder extends BaseSoundtrackSeeder
             'updated_at',
         ];
 
-        $this->imporDariGzipJson('soundtracks.json.gz', 'soundtracks', $daftarKolom, 'track_id', ['is_audio_gated']);
+        $this->imporDariGzipJson(
+            'soundtracks.json.gz',
+            'soundtracks',
+            $daftarKolom,
+            'track_id',
+            ['is_audio_gated'],
+            200,
+            ['media_type', 'partner_source', 'partner_media_id', 'media_title', 'release_year', 'country', 'poster_url', 'updated_at']
+        );
         $this->sinkronkanSequence('soundtracks', 'track_id', 'soundtracks_track_id_seq');
     }
 }

@@ -28,9 +28,13 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
     // Integrasi lookup partner (ANITRACK / BIOSKOP)
     $routes->get('partners/(:segment)/(:segment)/(:segment)/soundtracks', 'PartnerController::soundtracks/$1/$2/$3');
 
-    // Katalog artis & karya (film/anime)
+    // Katalog artis & karya (film/anime dari API mitra)
     $routes->get('artists', 'ArtistController::index');
     $routes->get('artists/(:num)', 'ArtistController::show/$1');
     $routes->get('works', 'WorkController::index');
+    $routes->get('works/anime/(:num)', 'WorkController::detailAnime/$1');
+    $routes->get('works/film/(:num)', 'WorkController::detailFilm/$1');
+    $routes->get('works/bioskop/rekomendasi', 'WorkController::rekomendasiFilm');
+    $routes->get('works/bioskop/studio', 'WorkController::daftarStudio');
     $routes->get('works/(:num)', 'WorkController::show/$1');
 });

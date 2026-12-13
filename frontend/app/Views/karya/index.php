@@ -2,118 +2,111 @@
 
 <?= $this->section('konten') ?>
 <?php
-$halamanAktif = (int) ($pagination['page'] ?? 1);
-$totalHalaman = max(1, (int) ($pagination['total_pages'] ?? 1));
-$totalData    = (int) ($pagination['total'] ?? 0);
+$halamanAktif = max(1, (int) ($filterAktif['page'] ?? 1));
+$tipeMedia    = strtoupper((string) ($filterAktif['media_type'] ?? ''));
+$kataKunci    = (string) ($filterAktif['q'] ?? '');
+$tahunRilis   = (string) ($filterAktif['release_year'] ?? '');
+
+$queryDasar = array_filter([
+    'q'            => $kataKunci,
+    'media_type'   => $tipeMedia,
+    'release_year' => $tahunRilis,
+], static fn ($v) => $v !== '');
 ?>
 
-<div class="px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+<div class="px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
+    <!-- Header & Pencarian Gabungan API Mitra -->
     <section class="rounded-2xl border border-white/[0.08] bg-[#1B1B21] p-6 sm:p-8 space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
             <div>
-                <p class="text-xs font-bold uppercase tracking-widest text-[#FBBF24]">Katalog Layar &amp; Animasi</p>
-                <h1 class="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">Film &amp; Anime</h1>
-                <p class="mt-2 text-xs sm:text-sm text-stone-400 max-w-2xl tabular-nums">
-                    Menampilkan <?= number_format($totalData, 0, ',', '.') ?> karya terintegrasi dengan mitra <span class="text-[#2DD4BF] font-semibold">ANITRACK</span> &amp; <span class="text-[#E05A33] font-semibold">BIOSKOP</span>.
+                <p class="text-xs font-bold uppercase tracking-widest text-[#FBBF24]">Data Live API Mitra</p>
+                <h1 class="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">Anime &amp; Film Bioskop</h1>
+                <p class="mt-2 text-xs sm:text-sm text-stone-400 max-w-2xl">
+                    Diambil langsung secara waktu nyata dari API <span class="text-[#2DD4BF] font-semibold">AniCine</span> (Anime) &amp; <span class="text-[#E05A33] font-semibold">NontonYuk</span> (Film Bioskop).
                 </p>
             </div>
 
-            <form method="get" action="<?= base_url('karya') ?>" class="grid grid-cols-1 sm:grid-cols-6 gap-2.5 w-full lg:w-auto">
-                <input type="text" name="q" value="<?= esc($filterAktif['q'] ?? '') ?>" placeholder="Cari judul atau studio..." class="sm:col-span-2 rounded-xl border border-white/15 bg-[#131317] px-3.5 py-2 text-xs text-white placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B]">
+            <form method="get" action="<?= base_url('karya') ?>" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 w-full lg:w-auto">
+                <input type="text" name="q" value="<?= esc($kataKunci) ?>" placeholder="Cari judul anime atau film..." class="sm:col-span-2 rounded-xl border border-white/15 bg-[#131317] px-3.5 py-2 text-xs text-white placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B]">
                 <select name="media_type" class="rounded-xl border border-white/15 bg-[#131317] px-3 py-2 text-xs text-white focus:outline-none focus:border-[#F59E0B]">
-                    <option value="">Semua Media</option>
-                    <option value="ANIME" <?= ($filterAktif['media_type'] ?? '') === 'ANIME' ? 'selected' : '' ?>>Anime</option>
-                    <option value="FILM" <?= ($filterAktif['media_type'] ?? '') === 'FILM' ? 'selected' : '' ?>>Film</option>
+                    <option value="">Anime &amp; Film</option>
+                    <option value="ANIME" <?= $tipeMedia === 'ANIME' ? 'selected' : '' ?>>Anime (AniCine)</option>
+                    <option value="FILM" <?= $tipeMedia === 'FILM' ? 'selected' : '' ?>>Film (NontonYuk)</option>
                 </select>
-                <select name="partner_source" class="rounded-xl border border-white/15 bg-[#131317] px-3 py-2 text-xs text-white focus:outline-none focus:border-[#F59E0B]">
-                    <option value="">Semua Mitra</option>
-                    <option value="ANITRACK" <?= ($filterAktif['partner_source'] ?? '') === 'ANITRACK' ? 'selected' : '' ?>>ANITRACK</option>
-                    <option value="BIOSKOP" <?= ($filterAktif['partner_source'] ?? '') === 'BIOSKOP' ? 'selected' : '' ?>>BIOSKOP</option>
-                </select>
-                <input type="number" name="release_year" value="<?= esc($filterAktif['release_year'] ?? '') ?>" placeholder="Tahun (2013)" min="1950" max="2035" class="rounded-xl border border-white/15 bg-[#131317] px-3 py-2 text-xs text-white placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B] tabular-nums">
-                <button type="submit" class="px-4 py-2 rounded-xl bg-[#F59E0B] text-[#0B0B0D] text-xs font-bold hover:bg-[#FBBF24]">Filter</button>
+                <input type="number" name="release_year" value="<?= esc($tahunRilis) ?>" placeholder="Tahun (2026)" min="1950" max="2035" class="rounded-xl border border-white/15 bg-[#131317] px-3 py-2 text-xs text-white placeholder:text-stone-500 focus:outline-none focus:border-[#F59E0B] tabular-nums">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#F59E0B] text-[#0B0B0D] text-xs font-bold hover:bg-[#FBBF24]">Cari</button>
             </form>
         </div>
 
-        <div class="flex items-center gap-2 overflow-x-auto pb-1">
-            <a href="<?= base_url('karya') ?>" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <?= empty($filterAktif['media_type']) && empty($filterAktif['partner_source']) && empty($filterAktif['release_year']) ? 'bg-[#F59E0B] text-[#0B0B0D]' : 'bg-[#24242C] text-stone-300 hover:text-white' ?>">Semua</a>
-            <a href="<?= base_url('karya?media_type=ANIME') ?>" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <?= ($filterAktif['media_type'] ?? '') === 'ANIME' ? 'bg-[#F59E0B] text-[#0B0B0D]' : 'bg-[#24242C] text-stone-300 hover:text-white' ?>">Anime</a>
-            <a href="<?= base_url('karya?media_type=FILM') ?>" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <?= ($filterAktif['media_type'] ?? '') === 'FILM' ? 'bg-[#F59E0B] text-[#0B0B0D]' : 'bg-[#24242C] text-stone-300 hover:text-white' ?>">Film</a>
-            <a href="<?= base_url('karya?partner_source=ANITRACK') ?>" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <?= ($filterAktif['partner_source'] ?? '') === 'ANITRACK' ? 'bg-[#F59E0B] text-[#0B0B0D]' : 'bg-[#24242C] text-stone-300 hover:text-white' ?>">ANITRACK</a>
-            <a href="<?= base_url('karya?partner_source=BIOSKOP') ?>" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <?= ($filterAktif['partner_source'] ?? '') === 'BIOSKOP' ? 'bg-[#F59E0B] text-[#0B0B0D]' : 'bg-[#24242C] text-stone-300 hover:text-white' ?>">BIOSKOP</a>
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                <a href="<?= base_url('karya' . ($kataKunci !== '' ? '?q=' . urlencode($kataKunci) : '')) ?>" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <?= $tipeMedia === '' ? 'bg-[#F59E0B] text-[#0B0B0D]' : 'bg-[#24242C] text-stone-300 hover:text-white' ?>">Semua (Anime + Film)</a>
+                <a href="<?= base_url('karya?' . http_build_query(array_filter(['q' => $kataKunci, 'media_type' => 'ANIME', 'release_year' => $tahunRilis]))) ?>" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <?= $tipeMedia === 'ANIME' ? 'bg-[#F59E0B] text-[#0B0B0D]' : 'bg-[#24242C] text-stone-300 hover:text-white' ?>">Anime (AniCine)</a>
+                <a href="<?= base_url('karya?' . http_build_query(array_filter(['q' => $kataKunci, 'media_type' => 'FILM', 'release_year' => $tahunRilis]))) ?>" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <?= $tipeMedia === 'FILM' ? 'bg-[#F59E0B] text-[#0B0B0D]' : 'bg-[#24242C] text-stone-300 hover:text-white' ?>">Film (NontonYuk)</a>
+            </div>
+
+            <?php if ($kataKunci !== '' || $tipeMedia !== '' || $tahunRilis !== ''): ?>
+                <a href="<?= base_url('karya') ?>" class="text-xs font-semibold text-[#FBBF24] hover:underline">Reset filter</a>
+            <?php endif; ?>
         </div>
     </section>
 
-    <?php if (! empty($kesalahanApi)): ?>
-        <div class="rounded-xl border border-[#E05A33]/50 bg-[#E05A33]/15 p-4 text-sm text-white"><?= esc($kesalahanApi) ?></div>
-    <?php endif; ?>
-
-    <?php if (empty($daftarKarya)): ?>
-        <div class="rounded-2xl border border-white/[0.08] bg-[#1B1B21] p-10 text-center">
-            <p class="font-display text-lg font-bold text-white">Tidak ada karya film atau anime yang cocok</p>
-            <a href="<?= base_url('karya') ?>" class="mt-4 inline-block px-5 py-2 rounded-xl bg-[#F59E0B] text-[#0B0B0D] text-xs font-bold">Reset Filter</a>
-        </div>
-    <?php else: ?>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            <?php foreach ($daftarKarya as $karya): ?>
-                <?php $isAnime = strtoupper((string) ($karya['media_type'] ?? '')) === 'ANIME'; ?>
-                <a href="<?= base_url('karya/' . (int) $karya['work_id']) ?>" class="group rounded-2xl border border-white/[0.08] bg-[#1B1B21] hover:bg-[#24242C] p-3.5 transition-colors flex flex-col justify-between h-full">
-                    <div>
-                        <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-[#131317] mb-3">
-                            <?php if (! empty($karya['poster_url'])): ?>
-                                <img src="<?= esc($karya['poster_url']) ?>" alt="<?= esc($karya['title']) ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                            <?php else: ?>
-                                <div class="w-full h-full flex flex-col items-center justify-center p-4 text-center text-stone-400">
-                                    <span class="text-sm font-bold"><?= esc($karya['title']) ?></span>
-                                    <span class="mt-1 text-[11px]"><?= esc($karya['media_type']) ?></span>
-                                </div>
-                            <?php endif; ?>
-                            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"></div>
-
-                            <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
-                                <span class="px-2 py-0.5 rounded-md bg-black/75 text-[10px] font-bold <?= $isAnime ? 'text-[#2DD4BF]' : 'text-[#E05A33]' ?>"><?= esc($karya['media_type']) ?></span>
-                                <?php if (! empty($karya['partner_source'])): ?>
-                                    <span class="px-2 py-0.5 rounded-md bg-[#F59E0B] text-[10px] font-bold text-[#0B0B0D]"><?= esc($karya['partner_source']) ?></span>
-                                <?php endif; ?>
-                            </div>
-
-                            <div class="absolute bottom-2.5 left-2.5 right-2.5 text-white">
-                                <p class="text-[11px] text-white/80 tabular-nums"><?= esc((string) ($karya['release_year'] ?? '-')) ?> &middot; <?= esc($karya['country']) ?></p>
-                            </div>
-                        </div>
-
-                        <h2 class="text-sm font-bold text-white line-clamp-2 group-hover:text-[#FBBF24]"><?= esc($karya['title']) ?></h2>
-                        <p class="mt-1 text-xs text-stone-400 truncate"><?= esc($karya['studio_or_prod'] ?: $karya['format_or_genre'] ?: '-') ?></p>
-                    </div>
-
-                    <p class="mt-3 pt-2.5 border-t border-white/[0.08] text-xs font-semibold text-[#FBBF24] tabular-nums">
-                        <?= (int) ($karya['total_tracks'] ?? 0) ?> soundtrack
-                    </p>
-                </a>
-            <?php endforeach; ?>
+    <!-- WADAH KATALOG LIVE (AniCine + NontonYuk paralel dengan loading & retry) -->
+    <section
+        id="katalog-mitra-live"
+        data-pencarian-mitra="true"
+        data-url-proxy-cari="<?= base_url('api-proxy/cari-mitra') ?>"
+        data-kata-kunci="<?= esc($kataKunci) ?>"
+        data-tipe-media="<?= esc($tipeMedia) ?>"
+        data-tahun-rilis="<?= esc($tahunRilis) ?>"
+        data-halaman="<?= $halamanAktif ?>"
+        data-batas="12"
+        class="space-y-4"
+    >
+        <div class="flex items-baseline justify-between gap-2">
+            <h2 class="font-display text-xl font-bold text-white">
+                <?= $kataKunci !== '' ? 'Hasil Pencarian: ' . esc($kataKunci) : 'Daftar Anime & Film Terbaru' ?>
+            </h2>
+            <span data-hitung-mitra class="text-xs font-semibold text-[#FBBF24] tabular-nums">Memuat...</span>
         </div>
 
-        <?php if ($totalHalaman > 1): ?>
-            <?php
-            $queryDasar = array_filter([
-                'q'              => $filterAktif['q'] ?? '',
-                'media_type'     => $filterAktif['media_type'] ?? '',
-                'partner_source' => $filterAktif['partner_source'] ?? '',
-                'release_year'   => $filterAktif['release_year'] ?? '',
-            ], static fn ($v) => $v !== '');
-            ?>
-            <nav class="flex items-center justify-between border-t border-white/[0.08] pt-5" aria-label="Navigasi halaman karya">
-                <span class="text-xs text-stone-400 tabular-nums">Halaman <?= $halamanAktif ?> / <?= $totalHalaman ?></span>
-                <div class="flex items-center gap-2">
-                    <?php if ($halamanAktif > 1): ?>
-                        <a href="<?= base_url('karya?' . http_build_query(array_merge($queryDasar, ['page' => $halamanAktif - 1]))) ?>" class="px-4 py-2 rounded-xl border border-white/15 text-xs font-semibold text-white hover:border-white/40">Sebelumnya</a>
-                    <?php endif; ?>
-                    <?php if ($halamanAktif < $totalHalaman): ?>
-                        <a href="<?= base_url('karya?' . http_build_query(array_merge($queryDasar, ['page' => $halamanAktif + 1]))) ?>" class="px-4 py-2 rounded-xl bg-[#F59E0B] text-[#0B0B0D] text-xs font-bold hover:bg-[#FBBF24]">Berikutnya</a>
-                    <?php endif; ?>
-                </div>
-            </nav>
-        <?php endif; ?>
-    <?php endif; ?>
+        <div data-area-status-mitra class="space-y-2"></div>
+        <div data-area-grid-mitra class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+
+        <div data-area-kosong-mitra class="hidden rounded-2xl border border-white/[0.08] bg-[#1B1B21] p-10 text-center">
+            <p class="font-display text-lg font-bold text-white">Tidak ada anime atau film yang cocok</p>
+            <p class="mt-1 text-xs text-stone-400">Coba kata kunci lain atau hapus filter aktif.</p>
+            <a href="<?= base_url('karya') ?>" class="mt-4 inline-block px-5 py-2 rounded-xl bg-[#F59E0B] text-[#0B0B0D] text-xs font-bold">Reset Pencarian</a>
+        </div>
+
+        <nav data-area-pager-mitra class="hidden flex items-center justify-between border-t border-white/[0.08] pt-5" aria-label="Navigasi halaman karya">
+            <span class="text-xs text-stone-400 tabular-nums">Halaman <?= $halamanAktif ?></span>
+            <div class="flex items-center gap-2">
+                <?php if ($halamanAktif > 1): ?>
+                    <a href="<?= base_url('karya?' . http_build_query(array_merge($queryDasar, ['page' => $halamanAktif - 1]))) ?>" class="px-4 py-2 rounded-xl border border-white/15 text-xs font-semibold text-white hover:border-white/40">Sebelumnya</a>
+                <?php endif; ?>
+                <a href="<?= base_url('karya?' . http_build_query(array_merge($queryDasar, ['page' => $halamanAktif + 1]))) ?>" class="px-4 py-2 rounded-xl bg-[#F59E0B] text-[#0B0B0D] text-xs font-bold hover:bg-[#FBBF24]">Berikutnya</a>
+            </div>
+        </nav>
+    </section>
+
+    <!-- SEKSI TAMBAHAN NONTONYUK: REKOMENDASI FILM & STUDIO BIOSKOP -->
+    <div data-panel-bioskop-tambahan="true" class="space-y-8 pt-4 border-t border-white/[0.08]">
+        <section class="space-y-4">
+            <div>
+                <h2 class="font-display text-xl font-bold text-white">Rekomendasi Film Bioskop</h2>
+                <p class="text-xs text-stone-400">Pilihan acak langsung dari <code class="text-stone-300">GET /movies/recommendations</code> NontonYuk.</p>
+            </div>
+            <div data-area-rekomendasi-bioskop></div>
+        </section>
+
+        <section class="space-y-4">
+            <div>
+                <h2 class="font-display text-xl font-bold text-white">Jaringan Bioskop &amp; Studio Mitra</h2>
+                <p class="text-xs text-stone-400">Informasi studio dari <code class="text-stone-300">GET /studios</code> NontonYuk.</p>
+            </div>
+            <div data-area-studio-bioskop></div>
+        </section>
+    </div>
 </div>
 <?= $this->endSection() ?>

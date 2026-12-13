@@ -124,6 +124,39 @@ $pillCepat = [
 
 <div class="px-4 sm:px-6 lg:px-10 pt-6 space-y-10">
 
+    <!-- HASIL PENCARIAN GABUNGAN ANIME & FILM (LIVE API MITRA) -->
+    <?php if (! empty($filterAktif['q'])): ?>
+        <section
+            id="hasil-pencarian-mitra-beranda"
+            aria-labelledby="judul-hasil-mitra-beranda"
+            data-pencarian-mitra="true"
+            data-url-proxy-cari="<?= base_url('api-proxy/cari-mitra') ?>"
+            data-kata-kunci="<?= esc($filterAktif['q']) ?>"
+            data-tipe-media="<?= esc($filterAktif['media_type'] ?? '') ?>"
+            data-tahun-rilis=""
+            data-halaman="1"
+            data-batas="8"
+            class="space-y-4"
+        >
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                <div>
+                    <h2 id="judul-hasil-mitra-beranda" class="font-display text-xl sm:text-2xl font-bold text-white">
+                        Anime &amp; Film yang Cocok dengan &ldquo;<?= esc($filterAktif['q']) ?>&rdquo;
+                    </h2>
+                    <p class="text-xs text-stone-400">Diambil langsung dari API AniCine (Anime) dan NontonYuk (Film).</p>
+                </div>
+                <span data-hitung-mitra class="text-xs font-semibold text-[#FBBF24] tabular-nums">Memuat...</span>
+            </div>
+
+            <div data-area-status-mitra class="space-y-2"></div>
+            <div data-area-grid-mitra class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+
+            <div data-area-kosong-mitra class="hidden rounded-2xl border border-white/[0.06] bg-white/[0.02] p-6 text-center text-xs text-stone-400">
+                Tidak ada judul anime atau film yang cocok di API mitra AniCine maupun NontonYuk.
+            </div>
+        </section>
+    <?php endif; ?>
+
     <!-- RAK KURASI: 5 TREK SIAP PUTAR PILIHAN (Tanpa Pembungkus Kartu Ganda) -->
     <?php if (! $sedangMemfilter && ! empty($daftarSisa)): ?>
         <section aria-labelledby="judul-siap-putar">
@@ -337,7 +370,7 @@ $pillCepat = [
 
                             <!-- Film / Anime -->
                             <div class="hidden md:block md:col-span-3 min-w-0">
-                                <a href="<?= base_url('karya/' . (int) $lagu['work_id']) ?>" class="text-xs font-medium text-stone-200 hover:text-[#FBBF24] block truncate">
+                                <a href="<?= tautanDetailKarya($lagu) ?>" class="text-xs font-medium text-stone-200 hover:text-[#FBBF24] block truncate">
                                     <?= esc($lagu['media_title']) ?><?= ! empty($lagu['release_year']) ? ' (' . esc((string) $lagu['release_year']) . ')' : '' ?>
                                 </a>
                                 <div class="mt-0.5 flex items-center gap-1.5 text-[10px] font-bold">
@@ -414,7 +447,7 @@ $pillCepat = [
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
                 <?php foreach ($karyaPilihan as $karya): ?>
                     <?php $isAnimeKarya = strtoupper((string) ($karya['media_type'] ?? '')) === 'ANIME'; ?>
-                    <a href="<?= base_url('karya/' . (int) $karya['work_id']) ?>" class="group flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] rounded-xl">
+                    <a href="<?= tautanDetailKarya($karya) ?>" class="group flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] rounded-xl">
                         <div class="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-[#14141A] border border-white/[0.06] mb-2.5">
                             <?php if (! empty($karya['poster_url'])): ?>
                                 <img src="<?= esc($karya['poster_url']) ?>" alt="<?= esc($karya['title']) ?>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out">
@@ -422,7 +455,7 @@ $pillCepat = [
                                 <div class="w-full h-full flex items-center justify-center p-3 text-center text-xs font-semibold text-stone-400"><?= esc($karya['title']) ?></div>
                             <?php endif; ?>
                             <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
-                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-[10px] font-bold <?= $isAnimeKarya ? 'text-[#2DD4BF]' : 'text-[#E05A33]' ?>"><?= esc($karya['media_type']) ?></span>
+                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-[10px] font-bold <?= $isAnimeKarya ? 'text-[#2DD4BF]' : 'text-[#E05A33]' ?>"><?= esc($karya['label_media'] ?? ($isAnimeKarya ? 'Anime' : 'Film')) ?></span>
                         </div>
                         <p class="text-sm font-semibold text-white truncate group-hover:text-[#FBBF24] transition-colors"><?= esc($karya['title']) ?></p>
                         <p class="mt-0.5 text-[11px] text-stone-400 truncate tabular-nums">

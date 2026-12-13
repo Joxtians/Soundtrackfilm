@@ -19,10 +19,11 @@ class KlienApiSoundtrack
     /**
      * Mengirim permintaan GET publik ke Backend API.
      */
-    public function ambilGet(string $path, array $query = []): array
+    public function ambilGet(string $path, array $query = [], int $timeoutDetik = 15): array
     {
         return $this->kirimPermintaan('GET', $path, [
-            'query' => array_filter($query, static fn ($nilai) => $nilai !== null && $nilai !== ''),
+            'timeout' => max(5, $timeoutDetik),
+            'query'   => array_filter($query, static fn ($nilai) => $nilai !== null && $nilai !== ''),
         ]);
     }
 

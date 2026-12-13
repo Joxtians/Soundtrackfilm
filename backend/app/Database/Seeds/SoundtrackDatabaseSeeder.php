@@ -14,12 +14,10 @@ class SoundtrackDatabaseSeeder extends Seeder
         }
 
         // Urutan wajib mengikuti ketergantungan foreign key
-        $this->call(MediaWorkSeeder::class);
         $this->call(ArtistSeeder::class);
         $this->call(SoundtrackSeeder::class);
         $this->call(TrackCreditSeeder::class);
         $this->call(TrackSceneAppearanceSeeder::class);
-        $this->call(ScrapeLogSeeder::class);
 
         if (is_cli()) {
             CLI::write('Seluruh seeder db_soundtrack selesai dijalankan.', 'light_green');
