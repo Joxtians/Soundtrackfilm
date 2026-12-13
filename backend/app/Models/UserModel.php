@@ -44,6 +44,27 @@ class UserModel extends Model
     }
 
     /**
+     * Mencari pengguna berdasarkan kecocokan username dan email secara bersamaan (tidak peka huruf besar/kecil).
+     */
+    public function cariBerdasarkanUsernameDanEmail(string $username, string $email): ?array
+    {
+        $usernameBersih = strtolower(trim($username));
+        $emailBersih    = strtolower(trim($email));
+
+        $baris = $this->db->table('users')
+            ->where('LOWER(username)', $usernameBersih)
+            ->where('LOWER(email)', $emailBersih)
+            ->get()
+            ->getRowArray();
+
+        if (! $baris) {
+            return null;
+        }
+
+        return $this->rapikanBarisPengguna($baris);
+    }
+
+    /**
      * Mengambil data pengguna berdasarkan user_id.
      */
     public function ambilBerdasarkanId(int $userId): ?array

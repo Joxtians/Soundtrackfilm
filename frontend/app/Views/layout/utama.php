@@ -59,7 +59,6 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
     $menuBgmAktif      = ($pathSekarang === '/' && strtoupper((string) ($queryAktifSsr['usage_type'] ?? '')) === 'BGM');
     $menuAnitrackAktif = ($pathSekarang === '/' && strtoupper((string) ($queryAktifSsr['partner_source'] ?? '')) === 'ANITRACK');
     $menuBioskopAktif  = ($pathSekarang === '/' && strtoupper((string) ($queryAktifSsr['partner_source'] ?? '')) === 'BIOSKOP');
-    $menuMitraAktif    = str_starts_with($pathSekarang, '/mitra');
     ?>
 
     <!-- TOP NAVIGATION BAR SEMI-TRANSPARAN -->
@@ -95,9 +94,6 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 </a>
                 <a href="<?= base_url('artis') ?>" data-awalan-rute="/artis" class="px-3.5 py-1.5 rounded-full transition-colors <?= str_starts_with($pathSekarang, '/artis') ? 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/25' : 'text-stone-400 hover:text-white hover:bg-white/[0.06] border border-transparent' ?>">
                     Artis
-                </a>
-                <a href="<?= base_url('mitra') ?>" data-awalan-rute="/mitra" class="px-3.5 py-1.5 rounded-full transition-colors <?= str_starts_with($pathSekarang, '/mitra') ? 'bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/25' : 'text-stone-400 hover:text-white hover:bg-white/[0.06] border border-transparent' ?>">
-                    Mitra
                 </a>
             </nav>
         </div>
@@ -187,33 +183,21 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 <div>
                     <p class="px-2.5 text-[10px] font-bold uppercase tracking-widest text-stone-500">Pustaka Suara</p>
                     <div class="mt-2 space-y-1 text-[13px] font-medium">
-                        <a href="<?= base_url('/?has_audio=true') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuAudioAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
-                            <span class="flex items-center gap-2.5 min-w-0">
-                                <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-                                <span class="truncate">Audio Siap Putar</span>
-                            </span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">Full</span>
+                        <a href="<?= base_url('/?has_audio=true') ?>" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-colors <?= $menuAudioAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                            <span class="truncate">Audio Siap Putar</span>
                         </a>
-                        <a href="<?= base_url('/?usage_type=OPENING') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuOpeningAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
-                            <span class="flex items-center gap-2.5 min-w-0">
-                                <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                                <span class="truncate">Lagu Pembuka</span>
-                            </span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">OP</span>
+                        <a href="<?= base_url('/?usage_type=OPENING') ?>" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-colors <?= $menuOpeningAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                            <span class="truncate">Lagu Pembuka</span>
                         </a>
-                        <a href="<?= base_url('/?usage_type=ENDING') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuEndingAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
-                            <span class="flex items-center gap-2.5 min-w-0">
-                                <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 9l6 3-6 3V9z"/></svg>
-                                <span class="truncate">Lagu Penutup</span>
-                            </span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">ED</span>
+                        <a href="<?= base_url('/?usage_type=ENDING') ?>" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-colors <?= $menuEndingAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 9l6 3-6 3V9z"/></svg>
+                            <span class="truncate">Lagu Penutup</span>
                         </a>
-                        <a href="<?= base_url('/?usage_type=BGM') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuBgmAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
-                            <span class="flex items-center gap-2.5 min-w-0">
-                                <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h2"/><path d="M9 7v10"/><path d="M14 4v16"/><path d="M19 9v6"/></svg>
-                                <span class="truncate">Musik Latar</span>
-                            </span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">BGM</span>
+                        <a href="<?= base_url('/?usage_type=BGM') ?>" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-colors <?= $menuBgmAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h2"/><path d="M9 7v10"/><path d="M14 4v16"/><path d="M19 9v6"/></svg>
+                            <span class="truncate">Musik Latar</span>
                         </a>
                     </div>
                 </div>
@@ -222,68 +206,15 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
                 <div>
                     <p class="px-2.5 text-[10px] font-bold uppercase tracking-widest text-stone-500">Koneksi Mitra</p>
                     <div class="mt-2 space-y-1 text-[13px] font-medium">
-                        <a href="<?= base_url('/?partner_source=ANITRACK') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuAnitrackAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
-                            <span class="flex items-center gap-2.5 min-w-0">
-                                <svg class="w-4 h-4 shrink-0 text-[#2DD4BF]/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
-                                <span class="truncate">AniTrack Anime</span>
-                            </span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">MAL</span>
+                        <a href="<?= base_url('/?partner_source=ANITRACK') ?>" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-colors <?= $menuAnitrackAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <svg class="w-4 h-4 shrink-0 text-[#2DD4BF]/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+                            <span class="truncate">AniTrack Anime</span>
                         </a>
-                        <a href="<?= base_url('/?partner_source=BIOSKOP') ?>" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuBioskopAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
-                            <span class="flex items-center gap-2.5 min-w-0">
-                                <svg class="w-4 h-4 shrink-0 text-[#E05A33]/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 12h18"/></svg>
-                                <span class="truncate">Bioskop Film</span>
-                            </span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">TMDB</span>
-                        </a>
-                        <a href="<?= base_url('mitra') ?>" data-awalan-rute="/mitra" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition-colors <?= $menuMitraAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
-                            <span class="flex items-center gap-2.5 min-w-0">
-                                <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                                <span class="truncate">Uji Lookup Mitra</span>
-                            </span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-white/[0.05] text-[10px] font-semibold text-stone-400 shrink-0">API</span>
+                        <a href="<?= base_url('/?partner_source=BIOSKOP') ?>" class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-colors <?= $menuBioskopAktif ? 'item-sidebar-aktif' : 'text-stone-300 hover:text-white hover:bg-white/[0.05] border border-transparent' ?>">
+                            <svg class="w-4 h-4 shrink-0 text-[#E05A33]/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 12h18"/></svg>
+                            <span class="truncate">Bioskop Film</span>
                         </a>
                     </div>
-                </div>
-            </div>
-
-            <!-- Status Akun Ringkas di Bawah Sidebar -->
-            <div class="mt-6 pt-4 border-t border-white/[0.06]">
-                <div class="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3.5 text-xs">
-                    <?php if ($sudahLogin): ?>
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full <?= $adalahAdmin ? 'bg-[#E05A33]' : 'bg-[#2DD4BF]' ?> shrink-0"></span>
-                            <p class="font-semibold text-white truncate">
-                                <?= $adalahAdmin ? 'Admin' : 'Pemutar Aktif' ?> &middot; <?= esc($penggunaLogin['username'] ?? '-') ?>
-                            </p>
-                        </div>
-                        <p class="mt-1.5 text-[11px] text-stone-400 leading-relaxed">
-                            <?= $adalahAdmin ? 'Kelola katalog soundtrack, pengguna, log putar, dan keamanan sandi.' : 'Riwayat pemutaran, statistik dengar, dan ubah sandi tersedia di dashboard.' ?>
-                        </p>
-                        <?php if ($adalahAdmin): ?>
-                            <div class="mt-3 grid grid-cols-2 gap-2">
-                                <a href="<?= base_url('admin') ?>" class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg bg-[#F59E0B] hover:bg-[#FBBF24] text-[#09090B] text-[11px] font-bold transition-colors">
-                                    Panel Admin
-                                </a>
-                                <a href="<?= base_url('admin/akun') ?>" class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-stone-200 border border-white/10 text-[11px] font-semibold transition-colors">
-                                    Akun &amp; Sandi
-                                </a>
-                            </div>
-                        <?php else: ?>
-                            <a href="<?= base_url('dashboard') ?>" class="mt-3 inline-flex items-center justify-center w-full px-3 py-1.5 rounded-lg bg-[#F59E0B]/15 hover:bg-[#F59E0B] text-[#FBBF24] hover:text-[#09090B] border border-[#F59E0B]/30 text-[11px] font-semibold transition-colors">
-                                Buka Dashboard Saya
-                            </a>
-                        <?php endif; ?>
-                    <?php else: ?>
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0"></span>
-                            <p class="font-semibold text-white">Mode Pengunjung</p>
-                        </div>
-                        <p class="mt-1.5 text-[11px] text-stone-400 leading-relaxed">Katalog &amp; adegan terbuka bebas. Masuk akun untuk memutar audio.</p>
-                        <a href="<?= base_url('masuk?kembali=' . urlencode($urlKembali)) ?>" data-tautan-auth="masuk" class="mt-3 inline-flex items-center justify-center w-full px-3 py-1.5 rounded-lg bg-[#F59E0B]/15 hover:bg-[#F59E0B] text-[#FBBF24] hover:text-[#09090B] border border-[#F59E0B]/30 text-[11px] font-semibold transition-colors">
-                            Masuk Akun
-                        </a>
-                    <?php endif; ?>
                 </div>
             </div>
         </aside>
@@ -439,10 +370,6 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="9" cy="7" r="4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/></svg>
             <span>Artis</span>
         </a>
-        <a href="<?= base_url('mitra') ?>" data-awalan-rute="/mitra" class="flex flex-col items-center gap-1 <?= str_starts_with($pathSekarang, '/mitra') ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <span>Mitra</span>
-        </a>
         <a href="<?= base_url($sudahLogin ? ($adalahAdmin ? 'admin' : 'dashboard') : 'masuk') ?>" data-awalan-rute="<?= $sudahLogin ? ($adalahAdmin ? '/admin' : '/dashboard') : '/masuk' ?>" class="flex flex-col items-center gap-1 <?= str_starts_with($pathSekarang, '/profil') || str_starts_with($pathSekarang, '/dashboard') || str_starts_with($pathSekarang, '/admin') || str_starts_with($pathSekarang, '/masuk') ? 'text-[#FBBF24]' : 'text-stone-400' ?>">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/></svg>
             <span><?= $sudahLogin ? ($adalahAdmin ? 'Admin' : 'Dashboard') : 'Masuk' ?></span>
@@ -488,7 +415,7 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
     </div>
 
     <script>
-        // Utilitas global toggle tampilkan sandi untuk halaman Masuk & Daftar (aman untuk PJAX)
+        // Utilitas global toggle tampilkan sandi dengan ikon mata SVG (aman untuk PJAX)
         window.toggleSandi = function (idInput, tombol) {
             const input = document.getElementById(idInput);
             if (!input) {
@@ -496,7 +423,15 @@ $kataCariAtas  = trim((string) (service('request')->getGet('q') ?? ''));
             }
             const tersembunyi = input.type === 'password';
             input.type = tersembunyi ? 'text' : 'password';
-            tombol.textContent = tersembunyi ? 'Tutup' : 'Lihat';
+
+            const ikonBuka  = tombol.querySelector('[data-ikon-mata="buka"]');
+            const ikonTutup = tombol.querySelector('[data-ikon-mata="tutup"]');
+            if (ikonBuka && ikonTutup) {
+                ikonBuka.classList.toggle('hidden', tersembunyi);
+                ikonTutup.classList.toggle('hidden', !tersembunyi);
+            }
+            tombol.setAttribute('aria-label', tersembunyi ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            tombol.setAttribute('title', tersembunyi ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
         };
         window.toggleSandiDaftar = window.toggleSandi;
 

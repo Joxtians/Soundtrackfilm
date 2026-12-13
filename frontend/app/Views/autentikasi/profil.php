@@ -287,22 +287,31 @@ $loginTerakhir = ! empty($pengguna['last_login_at']) ? substr((string) $pengguna
                 <div>
                     <label for="user-pass-lama" class="block text-xs font-semibold text-stone-300 mb-1">Kata Sandi Saat Ini</label>
                     <div class="relative">
-                        <input id="user-pass-lama" type="password" name="current_password" required autocomplete="current-password" class="w-full rounded-xl border border-white/15 bg-[#09090B] px-3.5 pr-14 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#F59E0B]">
-                        <button type="button" onclick="toggleSandi('user-pass-lama', this)" class="absolute inset-y-0 right-3 text-[11px] font-semibold text-stone-400 hover:text-[#FBBF24]">Lihat</button>
+                        <input id="user-pass-lama" type="password" name="current_password" required autocomplete="current-password" class="w-full rounded-xl border border-white/15 bg-[#09090B] px-3.5 pr-11 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#F59E0B]">
+                        <button type="button" onclick="toggleSandi('user-pass-lama', this)" class="absolute inset-y-0 right-3 flex items-center text-stone-400 hover:text-[#FBBF24]" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">
+                            <svg data-ikon-mata="buka" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg data-ikon-mata="tutup" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                        </button>
                     </div>
                 </div>
                 <div>
                     <label for="user-pass-baru" class="block text-xs font-semibold text-stone-300 mb-1">Kata Sandi Baru (min. 8 karakter)</label>
                     <div class="relative">
-                        <input id="user-pass-baru" type="password" name="new_password" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-white/15 bg-[#09090B] px-3.5 pr-14 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#F59E0B]">
-                        <button type="button" onclick="toggleSandi('user-pass-baru', this)" class="absolute inset-y-0 right-3 text-[11px] font-semibold text-stone-400 hover:text-[#FBBF24]">Lihat</button>
+                        <input id="user-pass-baru" type="password" name="new_password" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-white/15 bg-[#09090B] px-3.5 pr-11 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#F59E0B]">
+                        <button type="button" onclick="toggleSandi('user-pass-baru', this)" class="absolute inset-y-0 right-3 flex items-center text-stone-400 hover:text-[#FBBF24]" aria-label="Tampilkan kata sandi baru" title="Tampilkan kata sandi">
+                            <svg data-ikon-mata="buka" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg data-ikon-mata="tutup" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                        </button>
                     </div>
                 </div>
                 <div>
                     <label for="user-pass-konfirm" class="block text-xs font-semibold text-stone-300 mb-1">Konfirmasi Sandi Baru</label>
                     <div class="relative">
-                        <input id="user-pass-konfirm" type="password" name="new_password_confirm" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-white/15 bg-[#09090B] px-3.5 pr-14 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#F59E0B]">
-                        <button type="button" onclick="toggleSandi('user-pass-konfirm', this)" class="absolute inset-y-0 right-3 text-[11px] font-semibold text-stone-400 hover:text-[#FBBF24]">Lihat</button>
+                        <input id="user-pass-konfirm" type="password" name="new_password_confirm" required minlength="8" autocomplete="new-password" class="w-full rounded-xl border border-white/15 bg-[#09090B] px-3.5 pr-11 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#F59E0B]">
+                        <button type="button" onclick="toggleSandi('user-pass-konfirm', this)" class="absolute inset-y-0 right-3 flex items-center text-stone-400 hover:text-[#FBBF24]" aria-label="Tampilkan konfirmasi kata sandi" title="Tampilkan kata sandi">
+                            <svg data-ikon-mata="buka" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg data-ikon-mata="tutup" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                        </button>
                     </div>
                 </div>
                 <button type="submit" class="w-full rounded-xl bg-[#F59E0B] hover:bg-[#FBBF24] px-4 py-2.5 text-xs font-bold text-[#09090B] transition-colors">

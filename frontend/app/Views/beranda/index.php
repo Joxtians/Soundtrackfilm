@@ -20,18 +20,6 @@ $daftarKategori = [
     'OST_TRACK'      => 'Trek OST',
     'OST_ALBUM'      => 'Album OST',
 ];
-
-$pillCepat = [
-    ['label' => 'Semua',      'url' => base_url('/'),                         'aktif' => ! $sedangMemfilter],
-    ['label' => 'Anime',      'url' => base_url('/?media_type=ANIME'),        'aktif' => ($filterAktif['media_type'] ?? '') === 'ANIME'],
-    ['label' => 'Film',       'url' => base_url('/?media_type=FILM'),         'aktif' => ($filterAktif['media_type'] ?? '') === 'FILM'],
-    ['label' => 'BGM',        'url' => base_url('/?usage_type=BGM'),          'aktif' => ($filterAktif['usage_type'] ?? '') === 'BGM'],
-    ['label' => 'Opening',    'url' => base_url('/?usage_type=OPENING'),      'aktif' => ($filterAktif['usage_type'] ?? '') === 'OPENING'],
-    ['label' => 'Ending',     'url' => base_url('/?usage_type=ENDING'),       'aktif' => ($filterAktif['usage_type'] ?? '') === 'ENDING'],
-    ['label' => 'Siap Putar', 'url' => base_url('/?has_audio=true'),          'aktif' => ($filterAktif['has_audio'] ?? '') === 'true'],
-    ['label' => 'ANITRACK',   'url' => base_url('/?partner_source=ANITRACK'), 'aktif' => ($filterAktif['partner_source'] ?? '') === 'ANITRACK'],
-    ['label' => 'BIOSKOP',    'url' => base_url('/?partner_source=BIOSKOP'),  'aktif' => ($filterAktif['partner_source'] ?? '') === 'BIOSKOP'],
-];
 ?>
 
 <?php if (! empty($kesalahanApi)): ?>
@@ -215,24 +203,19 @@ $pillCepat = [
         </section>
     <?php endif; ?>
 
-    <!-- BAR FILTER CEPAT & PANEL FILTER LANJUTAN -->
+    <!-- PANEL FILTER LANJUTAN -->
     <section aria-label="Filter katalog soundtrack" class="border-b border-white/[0.06] pb-5">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 gulir-cinema">
-                <?php foreach ($pillCepat as $pill): ?>
-                    <a href="<?= $pill['url'] ?>" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors <?= $pill['aktif'] ? 'bg-[#F59E0B] text-[#09090B]' : 'bg-white/[0.05] text-stone-300 hover:text-white hover:bg-white/[0.1]' ?>">
-                        <?= esc($pill['label']) ?>
-                    </a>
-                <?php endforeach; ?>
-            </div>
-
-            <div class="flex items-center gap-3 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
                 <button type="button" id="tombol-toggle-filter-lanjut" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.04] hover:border-white/30 text-xs font-semibold text-stone-200 transition-colors">
                     <svg class="w-3.5 h-3.5 text-[#FBBF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                     <span>Filter Lanjutan</span>
                 </button>
-                <span class="text-xs text-stone-400 tabular-nums"><?= number_format($totalData, 0, ',', '.') ?> trek</span>
+                <?php if ($sedangMemfilter): ?>
+                    <a href="<?= base_url('/') ?>" class="text-xs font-semibold text-[#FBBF24] hover:underline">Reset Filter</a>
+                <?php endif; ?>
             </div>
+            <span class="text-xs text-stone-400 tabular-nums"><?= number_format($totalData, 0, ',', '.') ?> trek</span>
         </div>
 
         <form id="panel-filter-lanjut" method="get" action="<?= base_url('/') ?>" class="<?= $sedangMemfilter ? '' : 'hidden' ?> mt-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">

@@ -48,6 +48,9 @@ $routes->get('register', 'Autentikasi::formDaftar');
 $routes->post('daftar', 'Autentikasi::prosesDaftar');
 $routes->post('register', 'Autentikasi::prosesDaftar');
 
+$routes->get('lupa-sandi', 'Autentikasi::formLupaSandi');
+$routes->post('lupa-sandi', 'Autentikasi::prosesLupaSandi');
+
 $routes->post('keluar', 'Autentikasi::keluar');
 $routes->post('logout', 'Autentikasi::keluar');
 

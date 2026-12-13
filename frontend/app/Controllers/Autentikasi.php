@@ -17,7 +17,6 @@ class Autentikasi extends BaseController
         return view('autentikasi/masuk', [
             'judulHalaman'  => 'Masuk ke Akun',
             'tujuanKembali' => $tujuanKembali,
-            'trekSorotan'   => $this->ambilSatuTrekSorotan(),
         ]);
     }
 
@@ -67,18 +66,16 @@ class Autentikasi extends BaseController
         return view('autentikasi/daftar', [
             'judulHalaman'  => 'Daftar Akun Baru',
             'tujuanKembali' => $tujuanKembali,
-            'trekSorotan'   => $this->ambilSatuTrekSorotan(),
         ]);
     }
 
     public function prosesDaftar()
     {
-        $username           = trim((string) $this->request->getPost('username'));
-        $email              = trim((string) $this->request->getPost('email'));
-        $namaLengkap        = trim((string) $this->request->getPost('full_name'));
-        $kataSandi          = (string) $this->request->getPost('password');
-        $konfirmasiSandi    = (string) $this->request->getPost('password_confirm');
-        $tujuanKembali      = $this->bersihkanTujuanKembali((string) $this->request->getPost('kembali'));
+        $username        = trim((string) $this->request->getPost('username'));
+        $email           = trim((string) $this->request->getPost('email'));
+        $kataSandi       = (string) $this->request->getPost('password');
+        $konfirmasiSandi = (string) $this->request->getPost('password_confirm');
+        $tujuanKembali   = $this->bersihkanTujuanKembali((string) $this->request->getPost('kembali'));
 
         if ($kataSandi !== $konfirmasiSandi) {
             return redirect()->back()
@@ -90,7 +87,7 @@ class Autentikasi extends BaseController
         $respons  = $klienApi->kirimPost('/auth/register', [
             'username'  => $username,
             'email'     => $email,
-            'full_name' => $namaLengkap,
+            'full_name' => $username,
             'password'  => $kataSandi,
         ]);
 
@@ -116,6 +113,53 @@ class Autentikasi extends BaseController
 
         return redirect()->to($tujuanKembali !== '' ? $tujuanKembali : '/dashboard')
             ->with('sukses', 'Akun berhasil dibuat. Anda sekarang dapat memutar audio soundtrack durasi penuh.');
+    }
+
+    public function formLupaSandi()
+    {
+        if ($this->session->get('access_token')) {
+            return redirect()->to($this->ruteDashboardSesuaiPeran());
+        }
+
+        return view('autentikasi/lupa_sandi', [
+            'judulHalaman' => 'Atur Ulang Kata Sandi',
+        ]);
+    }
+
+    public function prosesLupaSandi()
+    {
+        $username        = trim((string) $this->request->getPost('username'));
+        $email           = trim((string) $this->request->getPost('email'));
+        $sandiBaru       = (string) $this->request->getPost('new_password');
+        $konfirmasiSandi = (string) $this->request->getPost('new_password_confirm');
+
+        if ($sandiBaru !== $konfirmasiSandi) {
+            return redirect()->back()
+                ->withInput()
+                ->with('kesalahan', 'Konfirmasi kata sandi baru tidak cocok.');
+        }
+
+        $klienApi = new KlienApiSoundtrack();
+        $respons  = $klienApi->kirimPost('/auth/lupa-sandi', [
+            'username'             => $username,
+            'email'                => $email,
+            'new_password'         => $sandiBaru,
+            'new_password_confirm' => $konfirmasiSandi,
+        ]);
+
+        if ($respons['status_http'] !== 200) {
+            $pesanError = $respons['isi']['messages'] ?? $respons['isi']['message'] ?? 'Gagal mengatur ulang kata sandi.';
+            if (is_array($pesanError)) {
+                $pesanError = implode(' ', array_values($pesanError));
+            }
+
+            return redirect()->back()
+                ->withInput()
+                ->with('kesalahan', (string) $pesanError);
+        }
+
+        return redirect()->to('/masuk')
+            ->with('sukses', 'Kata sandi berhasil diatur ulang. Silakan masuk dengan kata sandi baru Anda.');
     }
 
     public function keluar()
@@ -182,16 +226,5 @@ class Autentikasi extends BaseController
         $peran    = strtoupper(trim((string) ($dataUser['role'] ?? 'USER')));
 
         return $peran === 'ADMIN' ? '/admin' : '/dashboard';
-    }
-
-    /**
-     * Mengambil satu contoh soundtrack aktif untuk panel atmosfer halaman autentikasi.
-     */
-    private function ambilSatuTrekSorotan(): ?array
-    {
-        $klienApi = new KlienApiSoundtrack();
-        $respons  = $klienApi->ambilGet('/soundtracks', ['has_audio' => 'true', 'limit' => 1, 'page' => 1], 6);
-
-        return $respons['isi']['data'][0] ?? null;
     }
 }

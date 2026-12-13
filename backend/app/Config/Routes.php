@@ -16,6 +16,7 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
     // Autentikasi pengguna & manajemen sesi
     $routes->post('auth/register', 'AuthController::register');
     $routes->post('auth/login', 'AuthController::login');
+    $routes->post('auth/lupa-sandi', 'AuthController::lupaSandi');
     $routes->post('auth/refresh', 'AuthController::refresh');
     $routes->post('auth/logout', 'AuthController::logout');
     $routes->get('auth/me', 'AuthController::me', ['filter' => 'auth_api']);

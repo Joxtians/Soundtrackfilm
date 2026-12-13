@@ -331,6 +331,67 @@ class AuthController extends ResourceController
     }
 
     /**
+     * Mengatur ulang kata sandi akun USER yang lupa sandi dengan verifikasi kombinasi username dan email.
+     * POST /api/auth/lupa-sandi
+     */
+    public function lupaSandi()
+    {
+        $input = $this->ambilInputPermintaan();
+        if ($input === null) {
+            return $this->fail('Body permintaan harus berupa JSON yang valid.', 400);
+        }
+
+        $username        = trim((string) ($input['username'] ?? ''));
+        $email           = strtolower(trim((string) ($input['email'] ?? '')));
+        $sandiBaru       = (string) ($input['new_password'] ?? '');
+        $konfirmasiSandi = (string) ($input['new_password_confirm'] ?? $sandiBaru);
+
+        $kesalahan = [];
+        if ($username === '') {
+            $kesalahan['username'] = 'Username wajib diisi.';
+        }
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $kesalahan['email'] = 'Format alamat email tidak valid.';
+        }
+        if (strlen($sandiBaru) < 8) {
+            $kesalahan['new_password'] = 'Kata sandi baru minimal 8 karakter.';
+        }
+        if ($sandiBaru !== $konfirmasiSandi) {
+            $kesalahan['new_password_confirm'] = 'Konfirmasi kata sandi baru tidak cocok.';
+        }
+        if (! empty($kesalahan)) {
+            return $this->failValidationErrors($kesalahan);
+        }
+
+        $modelPengguna = new UserModel();
+        $pengguna      = $modelPengguna->cariBerdasarkanUsernameDanEmail($username, $email);
+
+        if ($pengguna === null) {
+            return $this->failNotFound('Kombinasi username dan alamat email tidak ditemukan.');
+        }
+
+        if (strtoupper((string) ($pengguna['role'] ?? 'USER')) === 'ADMIN') {
+            return $this->failForbidden('Reset kata sandi publik tidak diizinkan untuk akun administrator.');
+        }
+
+        if (! $pengguna['is_active']) {
+            return $this->failForbidden('Akun sedang dinonaktifkan.');
+        }
+
+        $userId = (int) $pengguna['user_id'];
+        $modelPengguna->perbaruiKataSandi($userId, password_hash($sandiBaru, PASSWORD_BCRYPT));
+
+        // Cabut seluruh sesi lama agar wajib masuk kembali dengan kata sandi baru
+        $modelSesi = new UserSessionModel();
+        $modelSesi->cabutSemuaSesiPengguna($userId);
+
+        return $this->respond([
+            'status'  => 200,
+            'message' => 'Kata sandi berhasil diatur ulang. Silakan masuk dengan kata sandi baru Anda.',
+        ]);
+    }
+
+    /**
      * Membuat sesi di database dan menerbitkan Access Token + Refresh Token.
      */
     private function buatSesiDanToken(array $pengguna): array
